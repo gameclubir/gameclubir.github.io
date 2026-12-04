@@ -36,7 +36,7 @@ const STRINGS = {
   fa: {
     home: "خانه", library: "کتابخانه", ai: "هوش مصنوعی", profile: "پروفایل", admin: "مدیریت", search: "جستجوی بازی‌ها…",
     hero_title: "به GAME CLUB خوش آمدید", hero_text: "کتابخانه‌ای از بازی‌های منتخب با نیازمندی‌های سیستم، گالری و دستیار هوشمند.",
-    btn_library: "مشاهده کتابخانه", btn_ai: "دستیار هوشمند", categories: "دسته‌بندی‌ها", featured: "ویژه", popular: "محبوب",
+    btn_library: "بازی‌های بیشتر", btn_ai: "دستیار هوشمند", categories: "دسته‌بندی‌ها", featured: "ویژه", popular: "محبوب",
     recent: "تازه اضافه‌شده", recommended: "پیشنهادی", stats: "آمار", activity: "دسته‌های پرتعداد", other_platforms: "پلتفرم‌های دیگر",
     total_games: "کل بازی‌ها", avg_rating: "میانگین امتیاز", updates: "آخرین افزوده‌شده", no_games: "هنوز بازی‌ای ثبت نشده است.",
     no_links: "لینکی تنظیم نشده است.", all: "همه", setup_needed: "بک‌اند هنوز تنظیم نشده است. فایل config.js را پر کنید (راهنما در README).",
