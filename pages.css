@@ -31,7 +31,7 @@ button.chip { font: inherit; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .game-card { display: block; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
 .game-card:hover { transform: translateY(-4px); box-shadow: 0 26px 60px rgba(255, 140, 30, 0.2); }
-.cover { height: 140px; background-size: cover; background-position: center; background-color: #14110b; position: relative; }
+.cover { height: 220px; background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #0b0b0d; position: relative; }
 .badge {
   position: absolute; top: 10px; inset-inline-start: 10px; padding: 4px 10px; border-radius: 999px;
   font-size: 0.72rem; font-weight: 800; color: #111; background: linear-gradient(180deg, var(--gold), var(--amber));
