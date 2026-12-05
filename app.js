@@ -16,6 +16,32 @@ const partsOf = (g) => {
   const list = Array.isArray(g.download_parts) ? g.download_parts.filter((p) => p && p.url) : [];
   return list.length ? list : g.download_url ? [{ label: "", url: g.download_url }] : [];
 };
+
+// Color themes: applied on every page from localStorage (gc_theme)
+const THEMES = {
+  gold: { name: "طلایی", gold: "#ffc04a", amber: "#ff8a1f", rgb: "255, 190, 80", rgb2: "255, 140, 30" },
+  silver: { name: "نقره‌ای", gold: "#e8ecf2", amber: "#9aa4b2", rgb: "232, 236, 242", rgb2: "154, 164, 178" },
+  blue: { name: "آبی", gold: "#6ec6ff", amber: "#2f7de1", rgb: "110, 198, 255", rgb2: "47, 125, 225" },
+  green: { name: "سبز", gold: "#6ee7a0", amber: "#17a86a", rgb: "110, 231, 160", rgb2: "23, 168, 106" },
+  red: { name: "قرمز", gold: "#ff7b7b", amber: "#d62839", rgb: "255, 123, 123", rgb2: "214, 40, 57" },
+  purple: { name: "بنفش", gold: "#c9a2ff", amber: "#7b4dff", rgb: "201, 162, 255", rgb2: "123, 77, 255" },
+};
+function applyTheme(key) {
+  const th = THEMES[key] || THEMES.gold;
+  const st = document.documentElement.style;
+  st.setProperty("--gold", th.gold);
+  st.setProperty("--amber", th.amber);
+  st.setProperty("--accent-rgb", th.rgb);
+  st.setProperty("--accent2-rgb", th.rgb2);
+}
+function currentTheme() {
+  try { return localStorage.getItem("gc_theme") || "gold"; } catch (x) { return "gold"; }
+}
+function setTheme(key) {
+  try { localStorage.setItem("gc_theme", key); } catch (x) {}
+  applyTheme(key);
+}
+applyTheme(currentTheme());
 const cover = (g) =>
   g.cover_url ? `url('${safeUrl(g.cover_url).replace(/'/g, "%27")}')` : "linear-gradient(135deg,#3a2a10,#0e0e10)";
 
