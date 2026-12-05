@@ -186,6 +186,8 @@ async function initHome() {
 
   // Wave: ratings of the latest games, oldest to newest
   const series = games.slice(0, 12).reverse().map((g) => Number(g.rating) || 0);
+  // Flag the card when there are no real ratings, so the desktop layout can hide it
+  $("#wave")?.closest(".card")?.classList.toggle("no-data", !series.some((v) => v > 0));
   if (series.length >= 2) {
     const W = 600, H = 150, step = W / (series.length - 1);
     const pts = series.map((v, i) => [i * step, H - 20 - (v / 5) * (H - 40)]);
