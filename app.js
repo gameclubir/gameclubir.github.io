@@ -21,10 +21,17 @@ const partsOf = (g) => {
 const THEMES = {
   gold: { name: "طلایی", gold: "#ffc04a", amber: "#ff8a1f", rgb: "255, 190, 80", rgb2: "255, 140, 30" },
   silver: { name: "نقره‌ای", gold: "#e8ecf2", amber: "#9aa4b2", rgb: "232, 236, 242", rgb2: "154, 164, 178" },
-  blue: { name: "آبی", gold: "#6ec6ff", amber: "#2f7de1", rgb: "110, 198, 255", rgb2: "47, 125, 225" },
-  green: { name: "سبز", gold: "#6ee7a0", amber: "#17a86a", rgb: "110, 231, 160", rgb2: "23, 168, 106" },
+  copper: { name: "مسی", gold: "#f0a277", amber: "#b5532a", rgb: "240, 162, 119", rgb2: "181, 83, 42" },
+  orange: { name: "نارنجی", gold: "#ffb36b", amber: "#ff6a00", rgb: "255, 179, 107", rgb2: "255, 106, 0" },
   red: { name: "قرمز", gold: "#ff7b7b", amber: "#d62839", rgb: "255, 123, 123", rgb2: "214, 40, 57" },
+  pink: { name: "صورتی", gold: "#ff9ad5", amber: "#e6428f", rgb: "255, 154, 213", rgb2: "230, 66, 143" },
   purple: { name: "بنفش", gold: "#c9a2ff", amber: "#7b4dff", rgb: "201, 162, 255", rgb2: "123, 77, 255" },
+  indigo: { name: "نیلی", gold: "#9aa8ff", amber: "#3446d6", rgb: "154, 168, 255", rgb2: "52, 70, 214" },
+  blue: { name: "آبی", gold: "#6ec6ff", amber: "#2f7de1", rgb: "110, 198, 255", rgb2: "47, 125, 225" },
+  sky: { name: "آسمانی", gold: "#a8e6ff", amber: "#3bb8e8", rgb: "168, 230, 255", rgb2: "59, 184, 232" },
+  teal: { name: "فیروزه‌ای", gold: "#6ee7d8", amber: "#12a39a", rgb: "110, 231, 216", rgb2: "18, 163, 154" },
+  green: { name: "سبز", gold: "#6ee7a0", amber: "#17a86a", rgb: "110, 231, 160", rgb2: "23, 168, 106" },
+  lime: { name: "لیمویی", gold: "#d9ff6e", amber: "#8fc41a", rgb: "217, 255, 110", rgb2: "143, 196, 26" },
 };
 function applyTheme(key) {
   const th = THEMES[key] || THEMES.gold;
