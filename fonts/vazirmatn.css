@@ -1,72 +1,9 @@
-/* vazirmatn-arabic-400-normal */
+/* Vazirmatn 33.0.3 (official release, unmodified) — https://github.com/rastikerdar/vazirmatn — SIL Open Font License 1.1 */
 @font-face {
   font-family: 'Vazirmatn';
+  src: url('Vazirmatn-variable.woff2') format('woff2 supports variations'),
+       url('Vazirmatn-variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  font-weight: 400;
-  src: url(fonts/vazirmatn-arabic-400-normal.woff2) format('woff2');
-}
-/* vazirmatn-arabic-600-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url(fonts/vazirmatn-arabic-600-normal.woff2) format('woff2');
-}
-/* vazirmatn-arabic-800-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 800;
-  src: url(fonts/vazirmatn-arabic-800-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-400-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(fonts/vazirmatn-latin-400-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-600-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url(fonts/vazirmatn-latin-600-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-800-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 800;
-  src: url(fonts/vazirmatn-latin-800-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-ext-400-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(fonts/vazirmatn-latin-ext-400-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-ext-600-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url(fonts/vazirmatn-latin-ext-600-normal.woff2) format('woff2');
-}
-/* vazirmatn-latin-ext-800-normal */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 800;
-  src: url(fonts/vazirmatn-latin-ext-800-normal.woff2) format('woff2');
 }
