@@ -18,7 +18,7 @@ const partsOf = (g) => {
   return list.length ? list : g.download_url ? [{ label: "", url: g.download_url }] : [];
 };
 
-// Color themes: applied on every page from localStorage (gc_theme)
+// Color themes: applied on every page from localStorage (gc_theme_v2)
 const THEMES = {
   gold: { name: "طلایی", gold: "#ffc04a", amber: "#ff8a1f", rgb: "255, 190, 80", rgb2: "255, 140, 30" },
   silver: { name: "نقره‌ای", gold: "#e8ecf2", amber: "#9aa4b2", rgb: "232, 236, 242", rgb2: "154, 164, 178" },
@@ -55,10 +55,10 @@ function applyTheme(key) {
   st.setProperty("--accent2-rgb", th.rgb2);
 }
 function currentTheme() {
-  try { return localStorage.getItem("gc_theme") || "white"; } catch (x) { return "white"; }
+  try { return localStorage.getItem("gc_theme_v2") || "white"; } catch (x) { return "white"; }
 }
 function setTheme(key) {
-  try { localStorage.setItem("gc_theme", key); } catch (x) {}
+  try { localStorage.setItem("gc_theme_v2", key); } catch (x) {}
   applyTheme(key);
 }
 applyTheme(currentTheme());
