@@ -127,3 +127,10 @@ th { color: var(--muted); font-weight: 600; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ai-hero { padding: 24px; }
 }
+
+/* Views and downloads under each library card; star rating on the game page */
+.stats-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+.rate-panel .stars { display: flex; gap: 6px; direction: ltr; }
+.stars button { background: none; border: 0; font-size: 2rem; line-height: 1; padding: 2px; color: var(--muted); cursor: pointer; transition: transform 0.15s; }
+.stars button.on { color: var(--gold); }
+.stars button:hover { transform: scale(1.15); }

@@ -14,6 +14,7 @@ const gameCard = (g) =>
     <div class="card-body">
       <h3>${esc(g.title)}</h3>
       <div class="meta"><span>${esc(g.genre || "")}</span><span>${yearText(g.release_year)}</span><span class="rating">★ ${num(g.rating)}</span></div>
+      <div class="stats-line"><span>👁 ${num(g.views)} ${esc(t("views"))}</span><span>⬇ ${num(g.downloads)} ${esc(t("downloads"))}</span></div>
     </div>
   </a>`;
 
@@ -113,6 +114,9 @@ async function initGame() {
         <p class="desc">${esc(g.description || "")}</p>
         <div class="meta-row">
           <span>★ <b class="rating">${num(g.rating)}</b> ${esc(t("rating"))}</span>
+          <span>${esc(t("user_rating"))}: <b id="user-avg">${num(Number(g.user_rating_avg).toFixed(1))} (${num(g.user_rating_count)})</b></span>
+          <span>${esc(t("views"))}: <b>${num(g.views)}</b></span>
+          <span>${esc(t("downloads"))}: <b>${num(g.downloads)}</b></span>
           <span>${esc(t("size"))}: <b>${esc(g.download_size || "—")}</b></span>
           <span>${esc(t("platforms"))}: <b>${esc((g.platforms || []).join("، ") || "—")}</b></span>
         </div>
@@ -122,6 +126,10 @@ async function initGame() {
 
     <div class="game-stack">
       ${mediaHtml}
+      <section class="glass panel rate-panel">
+        <h2>${esc(t("rate_title"))}</h2>
+        <div id="rate-box"></div>
+      </section>
       <section class="glass panel">
         <h2>${esc(t("requirements"))}</h2>
         <h3 class="sub">${esc(t("minimum"))}</h3>
@@ -131,6 +139,58 @@ async function initGame() {
       </section>
       ${downloadHtml}
     </div>`;
+
+  countView(g);
+  bindDownloads(g);
+  bindRating(g);
+}
+
+// Count one view per game per browser session
+function countView(g) {
+  const key = `viewed:${g.id}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch (e) {}
+  sb.rpc("count_game_view", { p_game: g.id });
+}
+
+function bindDownloads(g) {
+  document.querySelectorAll(".download-list a").forEach((a) =>
+    a.addEventListener("click", () => sb.rpc("count_game_download", { p_game: g.id }))
+  );
+}
+
+async function bindRating(g) {
+  const box = $("#rate-box");
+  if (!box) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    box.innerHTML = `<p class="muted">${esc(t("rate_login"))} <a href="profile.html">${esc(t("profile"))}</a></p>`;
+    return;
+  }
+  const uid = session.user.id;
+  const { data: mine } = await sb.from("game_ratings").select("rating").eq("game_id", g.id).eq("user_id", uid).maybeSingle();
+  const draw = (val) => {
+    box.innerHTML = `<div class="stars">${[1, 2, 3, 4, 5]
+      .map((n) => `<button type="button" data-v="${n}" class="${n <= val ? "on" : ""}" aria-label="${n}">★</button>`)
+      .join("")}</div>`;
+  };
+  draw(mine?.rating || 0);
+  box.onclick = async (e) => {
+    const b = e.target.closest("button[data-v]");
+    if (!b) return;
+    const v = Number(b.dataset.v);
+    const { error } = await sb.from("game_ratings").upsert(
+      { game_id: g.id, user_id: uid, rating: v, updated_at: new Date().toISOString() },
+      { onConflict: "game_id,user_id" }
+    );
+    if (error) return notice(error.message);
+    draw(v);
+    notice(t("rated_thanks"), false);
+    const { data: fresh } = await sb.from("games").select("user_rating_avg,user_rating_count").eq("id", g.id).maybeSingle();
+    if (fresh) $("#user-avg").textContent = `${num(Number(fresh.user_rating_avg).toFixed(1))} (${num(fresh.user_rating_count)})`;
+  };
 }
 
 PAGES.games = initGames;
