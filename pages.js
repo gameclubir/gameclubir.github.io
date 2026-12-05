@@ -144,19 +144,25 @@ async function initGame() {
   bindRating(g);
 }
 
-// Count one view per game per browser session
-function countView(g) {
+// Count one view per game per browser tab session; mark it only after the server accepts it
+async function countView(g) {
   const key = `viewed:${g.id}`;
   try {
     if (sessionStorage.getItem(key)) return;
+  } catch (e) {}
+  const { error } = await sb.rpc("count_game_view", { p_game: g.id });
+  if (error) return console.warn("GAME CLUB view count failed:", error);
+  try {
     sessionStorage.setItem(key, "1");
   } catch (e) {}
-  sb.rpc("count_game_view", { p_game: g.id });
 }
 
 function bindDownloads(g) {
   document.querySelectorAll(".download-list a").forEach((a) =>
-    a.addEventListener("click", () => sb.rpc("count_game_download", { p_game: g.id }))
+    a.addEventListener("click", async () => {
+      const { error } = await sb.rpc("count_game_download", { p_game: g.id });
+      if (error) console.warn("GAME CLUB download count failed:", error);
+    })
   );
 }
 
