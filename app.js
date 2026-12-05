@@ -172,11 +172,6 @@ async function initHome() {
     $("#hero-sub").textContent = t("hero_text");
   }
 
-  // Tiles row: popular first, then the rest
-  const trio = [...games.filter((g) => g.is_popular), ...games]
-    .filter((g, i, a) => a.indexOf(g) === i)
-    .slice(0, 4);
-  $("#trio").innerHTML = trio.length ? trio.map(tile).join("") : `<p class="empty">${esc(t("no_games"))}</p>`;
 
   // Latest game
   const latest = games[0];
