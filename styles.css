@@ -1,15 +1,15 @@
 @import url("fonts/vazirmatn.css");
 
 :root {
-  --gold: #ffc04a;
-  --amber: #ff8a1f;
+  --gold: #ffffff;
+  --amber: #bfc5cc;
   --text: #f5f2ea;
   --muted: #9c978d;
   --line: rgba(255, 255, 255, 0.08);
   --panel-top: rgba(44, 44, 48, 0.55);
   --panel-bot: rgba(12, 12, 14, 0.8);
-  --accent-rgb: 255, 190, 80;
-  --accent2-rgb: 255, 140, 30;
+  --accent-rgb: 255, 255, 255;
+  --accent2-rgb: 191, 197, 204;
 }
 
 * { box-sizing: border-box; }

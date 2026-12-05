@@ -55,7 +55,7 @@ function applyTheme(key) {
   st.setProperty("--accent2-rgb", th.rgb2);
 }
 function currentTheme() {
-  try { return localStorage.getItem("gc_theme") || "gold"; } catch (x) { return "gold"; }
+  try { return localStorage.getItem("gc_theme") || "white"; } catch (x) { return "white"; }
 }
 function setTheme(key) {
   try { localStorage.setItem("gc_theme", key); } catch (x) {}
