@@ -160,6 +160,14 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
 .swatch small { font-size: 0.8rem; }
 .swatch.on { color: var(--gold); }
 .swatch.on i { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18); }
+.swatch i { transition: transform 0.2s; }
+.swatch:hover i { transform: scale(1.08); }
+.theme-preview { display: flex; gap: 16px; align-items: center; margin: 18px 0 14px; padding: 14px; border-radius: 18px; background: var(--panel-top); border: 1px solid var(--line); }
+.tp-art { width: 130px; height: 74px; border-radius: 12px; background: linear-gradient(135deg, var(--gold), var(--amber)); box-shadow: 0 14px 30px rgba(var(--accent-rgb), 0.35); flex: 0 0 auto; }
+.tp-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tp-btn { align-self: flex-start; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; color: #111; background: linear-gradient(180deg, var(--gold), var(--amber)); }
+.theme-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.theme-actions .muted { margin: 0; }
 .tile { overflow: hidden; display: block; padding: 0; transition: transform 0.2s, box-shadow 0.2s; }
 .tile:hover { transform: translateY(-3px); box-shadow: 0 26px 60px rgba(var(--accent2-rgb), 0.18); }
 .tile-img { height: 220px; background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #0b0b0d; }

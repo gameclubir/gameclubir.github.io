@@ -78,11 +78,20 @@ function renderThemePicker() {
   box.innerHTML = Object.entries(THEMES).map(([k, th]) =>
     `<button type="button" class="swatch ${k === cur ? "on" : ""}" data-theme="${k}" style="--s1:${th.gold};--s2:${th.amber}"><i></i><small>${esc(th.name)}</small></button>`
   ).join("");
+  const mark = (key) =>
+    box.querySelectorAll(".swatch").forEach((x) => x.classList.toggle("on", x.dataset.theme === key));
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-theme]");
     if (!b) return;
     setTheme(b.dataset.theme);
-    box.querySelectorAll(".swatch").forEach((x) => x.classList.toggle("on", x === b));
+    mark(b.dataset.theme);
+  });
+  const rnd = $("#theme-random");
+  if (rnd) rnd.addEventListener("click", () => {
+    const keys = Object.keys(THEMES);
+    const pick = keys[Math.floor(Math.random() * keys.length)];
+    setTheme(pick);
+    mark(pick);
   });
 }
 
