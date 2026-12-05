@@ -1,7 +1,8 @@
 /* GAME CLUB — منطق مشترک صفحات عمومی */
 const CFG = window.GAME_CLUB_CONFIG || {};
 const CONFIGURED = !!CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("YOUR-PROJECT");
-const sb = CONFIGURED ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+// If the Supabase library failed to load, keep the page running and show a notice instead of stopping here
+const sb = CONFIGURED && window.supabase ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 
 const CATS = ["action", "adventure", "racing", "sports", "horror", "shooting", "simulation", "strategy", "rpg", "open_world"];
 
@@ -154,6 +155,7 @@ function ring(pct) {
 
 async function initHome() {
   if (!CONFIGURED) return notice(t("setup_needed"));
+  if (!sb) return;
 
   const [games, social] = await Promise.all([
     fetchGames(),
@@ -240,7 +242,8 @@ function logVisit() {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderShell();
-  if (CONFIGURED) {
+  if (CONFIGURED && !sb) notice(t("error"));
+  if (CONFIGURED && sb) {
     loadLogo();
     touchLastSeen();
     logVisit();

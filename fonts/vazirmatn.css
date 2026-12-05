@@ -1,0 +1,72 @@
+/* vazirmatn-arabic-400-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(fonts/vazirmatn-arabic-400-normal.woff2) format('woff2');
+}
+/* vazirmatn-arabic-600-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(fonts/vazirmatn-arabic-600-normal.woff2) format('woff2');
+}
+/* vazirmatn-arabic-800-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(fonts/vazirmatn-arabic-800-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-400-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(fonts/vazirmatn-latin-400-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-600-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(fonts/vazirmatn-latin-600-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-800-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(fonts/vazirmatn-latin-800-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-ext-400-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(fonts/vazirmatn-latin-ext-400-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-ext-600-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(fonts/vazirmatn-latin-ext-600-normal.woff2) format('woff2');
+}
+/* vazirmatn-latin-ext-800-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(fonts/vazirmatn-latin-ext-800-normal.woff2) format('woff2');
+}
