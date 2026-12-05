@@ -171,22 +171,31 @@ async function bindRating(g) {
   }
   const uid = session.user.id;
   const { data: mine } = await sb.from("game_ratings").select("rating").eq("game_id", g.id).eq("user_id", uid).maybeSingle();
-  const draw = (val) => {
+  // Stars only change the selection; the save button writes it to the database
+  let saved = mine?.rating || 0;
+  let picked = saved;
+  const draw = () => {
     box.innerHTML = `<div class="stars">${[1, 2, 3, 4, 5]
-      .map((n) => `<button type="button" data-v="${n}" class="${n <= val ? "on" : ""}" aria-label="${n}">★</button>`)
-      .join("")}</div>`;
+      .map((n) => `<button type="button" data-v="${n}" class="${n <= picked ? "on" : ""}" aria-label="${n}">★</button>`)
+      .join("")}</div>
+      <div class="rate-actions"><button type="button" class="btn" id="rate-save" ${!picked || picked === saved ? "disabled" : ""}>${esc(t("rate_save"))}</button></div>`;
   };
-  draw(mine?.rating || 0);
+  draw();
   box.onclick = async (e) => {
-    const b = e.target.closest("button[data-v]");
-    if (!b) return;
-    const v = Number(b.dataset.v);
+    const star = e.target.closest("button[data-v]");
+    if (star) {
+      picked = Number(star.dataset.v);
+      draw();
+      return;
+    }
+    if (!e.target.closest("#rate-save") || !picked || picked === saved) return;
     const { error } = await sb.from("game_ratings").upsert(
-      { game_id: g.id, user_id: uid, rating: v, updated_at: new Date().toISOString() },
+      { game_id: g.id, user_id: uid, rating: picked, updated_at: new Date().toISOString() },
       { onConflict: "game_id,user_id" }
     );
     if (error) return notice(error.message);
-    draw(v);
+    saved = picked;
+    draw();
     notice(t("rated_thanks"), false);
     const { data: fresh } = await sb.from("games").select("user_rating_avg,user_rating_count").eq("id", g.id).maybeSingle();
     if (fresh) $("#user-avg").textContent = `${num(Number(fresh.user_rating_avg).toFixed(1))} (${num(fresh.user_rating_count)})`;

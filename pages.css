@@ -134,3 +134,5 @@ th { color: var(--muted); font-weight: 600; }
 .stars button { background: none; border: 0; font-size: 2rem; line-height: 1; padding: 2px; color: var(--muted); cursor: pointer; transition: transform 0.15s; }
 .stars button.on { color: var(--gold); }
 .stars button:hover { transform: scale(1.15); }
+.rate-actions { margin-top: 14px; }
+.rate-actions .btn:disabled { opacity: 0.4; cursor: not-allowed; }
