@@ -166,7 +166,6 @@ async function initHome() {
     $("#hero-bg").style.backgroundImage = cover(featured);
     $("#hero-title").textContent = featured.title;
     $("#hero-sub").textContent = [featured.developer, featured.genre, featured.release_year].filter(Boolean).join(" · ");
-    $("#hero-link").href = gameHref(featured);
   } else {
     $("#hero-title").textContent = t("hero_title");
     $("#hero-sub").textContent = t("hero_text");
