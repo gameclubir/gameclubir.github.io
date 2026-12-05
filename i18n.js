@@ -34,7 +34,7 @@ const STRINGS = {
     cat_shooting: "Shooter", cat_simulation: "Simulation", cat_strategy: "Strategy", cat_rpg: "RPG", cat_open_world: "Open world",
   },
   fa: {
-    home: "خانه", library: "کتابخانه", ai: "هوش مصنوعی", profile: "پروفایل", admin: "مدیریت", search: "جستجوی بازی‌ها…",
+    home: "خانه", library: "بازی‌ها", ai: "هوش مصنوعی", profile: "پروفایل", admin: "مدیریت", search: "جستجوی بازی‌ها…",
     hero_title: "به GAME CLUB خوش آمدید", hero_text: "کتابخانه‌ای از بازی‌های منتخب با نیازمندی‌های سیستم، گالری و دستیار هوشمند.",
     btn_library: "بازی‌های بیشتر", btn_ai: "دستیار هوشمند", categories: "دسته‌بندی‌ها", featured: "ویژه", popular: "محبوب",
     recent: "تازه اضافه‌شده", recommended: "پیشنهادی", stats: "آمار", activity: "دسته‌های پرتعداد", other_platforms: "پلتفرم‌های دیگر",
