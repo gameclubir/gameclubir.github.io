@@ -113,7 +113,6 @@ async function initGame() {
         <div class="chips" style="margin-top:12px">${(g.categories || []).map((c) => `<span class="chip on">${esc(t("cat_" + c))}</span>`).join("")}</div>
         <p class="desc">${esc(g.description || "")}</p>
         <div class="meta-row">
-          <span>★ <b class="rating">${num(g.rating)}</b> ${esc(t("rating"))}</span>
           <span>${esc(t("user_rating"))}: <b id="user-avg">${num(Number(g.user_rating_avg).toFixed(1))} (${num(g.user_rating_count)})</b></span>
           <span>${esc(t("views"))}: <b>${num(g.views)}</b></span>
           <span>${esc(t("downloads"))}: <b>${num(g.downloads)}</b></span>
