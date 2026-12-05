@@ -32,6 +32,18 @@ const THEMES = {
   teal: { name: "فیروزه‌ای", gold: "#6ee7d8", amber: "#12a39a", rgb: "110, 231, 216", rgb2: "18, 163, 154" },
   green: { name: "سبز", gold: "#6ee7a0", amber: "#17a86a", rgb: "110, 231, 160", rgb2: "23, 168, 106" },
   lime: { name: "لیمویی", gold: "#d9ff6e", amber: "#8fc41a", rgb: "217, 255, 110", rgb2: "143, 196, 26" },
+  yellow: { name: "زرد", gold: "#fff176", amber: "#f9c80e", rgb: "255, 241, 118", rgb2: "249, 200, 14" },
+  magenta: { name: "ارغوانی", gold: "#ff8df0", amber: "#c21fb0", rgb: "255, 141, 240", rgb2: "194, 31, 176" },
+  crimson: { name: "یاقوتی", gold: "#ff6b8a", amber: "#b0123a", rgb: "255, 107, 138", rgb2: "176, 18, 58" },
+  coral: { name: "مرجانی", gold: "#ffa69e", amber: "#ef6351", rgb: "255, 166, 158", rgb2: "239, 99, 81" },
+  olive: { name: "زیتونی", gold: "#c5d86d", amber: "#6b7d1d", rgb: "197, 216, 109", rgb2: "107, 125, 29" },
+  forest: { name: "جنگلی", gold: "#7fd6a4", amber: "#1f6f4a", rgb: "127, 214, 164", rgb2: "31, 111, 74" },
+  jade: { name: "یشمی", gold: "#8ff0c4", amber: "#0f9d72", rgb: "143, 240, 196", rgb2: "15, 157, 114" },
+  violet: { name: "بنفش‌آبی", gold: "#b7a8ff", amber: "#5b4bd6", rgb: "183, 168, 255", rgb2: "91, 75, 214" },
+  ice: { name: "یخی", gold: "#e0f7ff", amber: "#8fd3f4", rgb: "224, 247, 255", rgb2: "143, 211, 244" },
+  brown: { name: "قهوه‌ای", gold: "#d9a46b", amber: "#7a4a22", rgb: "217, 164, 107", rgb2: "122, 74, 34" },
+  peach: { name: "هلویی", gold: "#ffd2b3", amber: "#f08a5d", rgb: "255, 210, 179", rgb2: "240, 138, 93" },
+  white: { name: "سفید", gold: "#ffffff", amber: "#bfc5cc", rgb: "255, 255, 255", rgb2: "191, 197, 204" },
 };
 function applyTheme(key) {
   const th = THEMES[key] || THEMES.gold;
