@@ -54,6 +54,35 @@ async function initGames() {
   $("#sort").addEventListener("change", applyFilters);
   ALL = await fetchGames();
   applyFilters();
+  restoreGamesScroll();
+  // Remember where the list was scrolled when a game is opened, so going back returns there
+  $("#results").addEventListener("click", (e) => {
+    if (e.target.closest("a")) saveGamesScroll();
+  });
+}
+
+/* Scroll memory for the games list. Saved when a game is opened; restored once on return.
+   Entries older than 30 minutes are ignored. */
+const SCROLL_KEY = "gc_games_scroll";
+const SCROLL_TTL_MS = 30 * 60 * 1000;
+
+function saveGamesScroll() {
+  try {
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ y: window.scrollY, t: Date.now() }));
+  } catch (_) {}
+}
+
+function restoreGamesScroll() {
+  let saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || "null");
+    sessionStorage.removeItem(SCROLL_KEY);
+  } catch (_) {}
+  if (!saved || Date.now() - saved.t > SCROLL_TTL_MS) return;
+  // The list is rendered asynchronously and images load later, so try again once the page has settled
+  const go = () => window.scrollTo(0, saved.y);
+  requestAnimationFrame(go);
+  window.addEventListener("load", go, { once: true });
 }
 
 function videoEmbed(url) {
