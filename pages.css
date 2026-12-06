@@ -152,5 +152,5 @@ iframe.game-cover-img { border: 0; }
    Phone and tablet keep their current sizes. */
 @media (min-width: 1024px) {
   .game-cover-img { height: 440px; aspect-ratio: auto; object-fit: cover; object-position: center 35%; }
-  .gallery img { flex: 0 0 100%; height: 440px; aspect-ratio: auto; }
+  .gallery img { flex: 0 0 560px; height: 315px; aspect-ratio: auto; }
 }
