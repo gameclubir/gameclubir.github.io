@@ -62,21 +62,35 @@ function videoEmbed(url) {
   return `<video controls playsinline src="${esc(safeUrl(url))}"></video>`;
 }
 
-/* Cover area: plays the game's video automatically (muted, looping) when one is set.
-   Otherwise shows the cover image, or an empty placeholder. */
-function coverMedia(g) {
+/* Cover area. Shows the cover image first; if the game has a video, the video
+   replaces the cover after COVER_SHOW_MS (muted, looping, native controls to unmute). */
+const COVER_SHOW_MS = 5000;
+
+function coverVideoMarkup(g) {
   const url = g.video_url;
-  if (url) {
-    const yt = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
-    if (yt) {
-      return `<iframe class="game-cover-img game-cover-video" src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(g.title)}"></iframe>`;
-    }
-    const poster = g.cover_url ? ` poster="${esc(safeUrl(g.cover_url))}"` : "";
-    return `<video class="game-cover-img game-cover-video" src="${esc(safeUrl(url))}"${poster} autoplay muted loop controls playsinline></video>`;
+  const yt = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
+  if (yt) {
+    return `<iframe class="game-cover-img game-cover-video" src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(g.title)}"></iframe>`;
   }
-  return g.cover_url
+  const poster = g.cover_url ? ` poster="${esc(safeUrl(g.cover_url))}"` : "";
+  return `<video class="game-cover-img game-cover-video" src="${esc(safeUrl(url))}"${poster} autoplay muted loop controls playsinline></video>`;
+}
+
+function coverMedia(g) {
+  const still = g.cover_url
     ? `<img class="game-cover-img" src="${esc(safeUrl(g.cover_url))}" alt="${esc(g.title)}">`
     : `<div class="game-cover-img game-cover-empty"></div>`;
+  if (!g.video_url) return still;
+  return `<div class="game-cover-stage">${still}<template class="cover-video-tpl">${coverVideoMarkup(g)}</template></div>`;
+}
+
+function startCoverVideo() {
+  const stage = document.querySelector(".game-cover-stage");
+  const tpl = stage && stage.querySelector("template.cover-video-tpl");
+  if (!stage || !tpl) return;
+  setTimeout(() => {
+    if (stage.isConnected) stage.innerHTML = tpl.innerHTML;
+  }, COVER_SHOW_MS);
 }
 
 function specTable(s) {
@@ -153,6 +167,7 @@ async function initGame() {
       ${downloadHtml}
     </div>`;
 
+  startCoverVideo();
   countView(g);
   bindDownloads(g);
   bindRating(g);
