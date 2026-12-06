@@ -45,7 +45,7 @@ async function enter(user) {
 }
 
 async function reloadAll() {
-  await Promise.all([loadGames(), loadSocial(), loadLogoPreview(), loadContact(), loadUsers()]);
+  await Promise.all([loadGames(), loadSocial(), loadRequests(), loadLogoPreview(), loadContact(), loadUsers()]);
   loadLogo();
 }
 
@@ -357,6 +357,47 @@ async function onSocialClick(e) {
   loadSocial();
 }
 
+/* پیشنهادهای بازی که کاربران از صفحه بازی‌ها فرستاده‌اند */
+let REQUESTS = [];
+
+async function loadRequests() {
+  const { data, error } = await sb.from("game_requests").select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) return err(error);
+  REQUESTS = data || [];
+  renderRequests();
+}
+
+function renderRequests() {
+  $("#requests-table").innerHTML = REQUESTS.length
+    ? REQUESTS.map(
+        (r) => `<tr>
+          <td>${esc(r.game_name)}</td>
+          <td>${esc(r.note || "—")}</td>
+          <td class="ltr">${esc(r.contact || "—")}</td>
+          <td>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</td>
+          <td><button class="chip ${r.status === "done" ? "on" : ""}" data-act="status" data-id="${r.id}">${r.status === "done" ? "انجام شد" : "جدید"}</button></td>
+          <td><button class="btn danger sm" data-act="del" data-id="${r.id}">حذف</button></td>
+        </tr>`
+      ).join("")
+    : `<tr><td colspan="6" class="empty">هنوز پیشنهادی ثبت نشده است.</td></tr>`;
+}
+
+async function onRequestsClick(e) {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const r = REQUESTS.find((x) => x.id === b.dataset.id);
+  if (!r) return;
+  if (b.dataset.act === "del") {
+    if (!confirm("این پیشنهاد حذف شود؟")) return;
+    const { error } = await sb.from("game_requests").delete().eq("id", r.id);
+    if (error) return err(error);
+  } else {
+    const { error } = await sb.from("game_requests").update({ status: r.status === "done" ? "new" : "done" }).eq("id", r.id);
+    if (error) return err(error);
+  }
+  loadRequests();
+}
+
 let USERS = [];
 let VISITS = { total: 0, today: 0, week: 0 };
 
@@ -466,6 +507,7 @@ function initAdmin() {
   $("#games-table").addEventListener("click", onGamesClick);
   $("#social-form").addEventListener("submit", addSocial);
   $("#social-table").addEventListener("click", onSocialClick);
+  $("#requests-table").addEventListener("click", onRequestsClick);
   $("#cover-file").addEventListener("change", (e) => uploadInto(e, "cover_url"));
   $("#video-file").addEventListener("change", (e) => uploadInto(e, "video_url"));
   $("#gallery-file").addEventListener("change", onGalleryFiles);

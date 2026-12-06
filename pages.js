@@ -52,6 +52,7 @@ async function initGames() {
   });
   $("#q").addEventListener("input", applyFilters);
   $("#sort").addEventListener("change", applyFilters);
+  $("#suggest-form").addEventListener("submit", submitSuggestion);
   ALL = await fetchGames();
   applyFilters();
   restoreGamesScroll();
@@ -59,6 +60,27 @@ async function initGames() {
   $("#results").addEventListener("click", (e) => {
     if (e.target.closest("a")) saveGamesScroll();
   });
+}
+
+/* Visitor suggestions for games. Saved as pending rows; the admin reviews them in the admin panel. */
+async function submitSuggestion(e) {
+  e.preventDefault();
+  if (!CONFIGURED) return notice(t("setup_needed"));
+  const form = e.target;
+  const fd = new FormData(form);
+  const gameName = String(fd.get("game_name") || "").trim();
+  if (!gameName) return notice("نام بازی را وارد کن.");
+  const btn = form.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const { error } = await sb.from("game_requests").insert({
+    game_name: gameName,
+    contact: String(fd.get("contact") || "").trim() || null,
+    note: String(fd.get("note") || "").trim() || null,
+  });
+  btn.disabled = false;
+  if (error) return notice(error.message);
+  form.reset();
+  notice("پیشنهادت ثبت شد. ممنون!", false);
 }
 
 /* Scroll memory for the games list. Saved when a game is opened; restored once on return.

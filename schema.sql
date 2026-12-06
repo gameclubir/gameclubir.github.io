@@ -114,3 +114,18 @@ insert into public.games (title, developer, release_year, genre, categories, rat
  'توضیح نمونه.', array['PC','PS5'], '22 GB',
  '{"os":"Windows 10 64-bit","cpu":"Quad-core 3.0 GHz","gpu":"4 GB VRAM","ram_gb":8,"storage_gb":22}',
  '{"os":"Windows 11 64-bit","cpu":"6-core 3.4 GHz","gpu":"8 GB VRAM","ram_gb":16,"storage_gb":22}', false, true);
+
+-- پیشنهاد بازی از کاربران (صفحه بازی‌ها). درج برای همه، مدیریت فقط برای مدیر.
+create table if not exists public.game_requests (
+  id uuid primary key default gen_random_uuid(),
+  game_name text not null check (char_length(game_name) between 1 and 120),
+  note text check (note is null or char_length(note) <= 1000),
+  contact text check (contact is null or char_length(contact) <= 120),
+  status text not null default 'new' check (status in ('new', 'done')),
+  created_at timestamptz not null default now()
+);
+alter table public.game_requests enable row level security;
+create policy "requests public insert" on public.game_requests for insert to anon, authenticated with check (true);
+create policy "requests admin read" on public.game_requests for select to authenticated using (public.is_admin());
+create policy "requests admin update" on public.game_requests for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "requests admin delete" on public.game_requests for delete to authenticated using (public.is_admin());

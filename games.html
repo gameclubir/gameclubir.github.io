@@ -15,7 +15,7 @@
   <meta property="og:description" content="فهرست بازی‌های کامپیوتری گیم کلاب با ژانر، تصویر و مشخصات سیستم مورد نیاز.">
   <meta property="og:url" content="https://gameclubir.github.io/games.html">
   <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="pages.css?v=8">
+  <link rel="stylesheet" href="pages.css?v=9">
 </head>
 <body data-page="games">
   <div class="app">
@@ -35,6 +35,17 @@
       <div class="chips" id="cats" style="margin-bottom:18px"></div>
       <p class="count" id="count"></p>
       <div class="grid" id="results"></div>
+
+      <section class="glass panel suggest-box">
+        <h2>پیشنهاد بازی</h2>
+        <p class="muted">بازی‌ای که دوست داری در سایت باشه رو بنویس. بعد از بررسی مدیر اضافه می‌شه.</p>
+        <form id="suggest-form" class="form-grid" style="margin-top:14px">
+          <label>نام بازی<input name="game_name" maxlength="120" required></label>
+          <label>راه ارتباطی (اختیاری)<input name="contact" maxlength="120" dir="ltr" placeholder="@username یا شماره"></label>
+          <label class="full">توضیح (اختیاری)<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+          <div class="full"><button class="btn" type="submit">ارسال پیشنهاد</button></div>
+        </form>
+      </section>
     </div>
   </div>
   <nav id="mnav" class="mobile-nav glass"></nav>
@@ -44,6 +55,6 @@
   <script src="i18n.js?v=4"></script>
   <script src="i18n-extra.js"></script>
   <script src="app.js?v=3"></script>
-  <script src="pages.js?v=8"></script>
+  <script src="pages.js?v=9"></script>
 </body>
 </html>
