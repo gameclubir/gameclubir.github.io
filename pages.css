@@ -47,6 +47,14 @@ button.chip { font: inherit; }
   background: #0b0b0d;
 }
 .game-cover-empty { background: linear-gradient(135deg, #3a2a10, #0e0e10); }
+
+/* Admin games table: cover thumbnail, or a marker when no cover is set */
+.admin-cover {
+  display: flex; align-items: center; justify-content: center;
+  width: 72px; height: 44px; border-radius: 6px; object-fit: cover;
+  background: #0b0b0d; font-size: 0.7rem; color: var(--muted); text-align: center;
+}
+.admin-cover-empty { border: 1px dashed var(--muted); background: transparent; }
 .game-info { padding: 24px 28px 28px; }
 .game-info h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; margin: 8px 0; }
 .desc { line-height: 1.9; color: #dcd8cf; max-width: 70ch; }

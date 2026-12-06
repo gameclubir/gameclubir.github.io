@@ -61,6 +61,9 @@ function renderGames() {
   $("#games-table").innerHTML = GAMES.length
     ? GAMES.map(
         (g) => `<tr>
+          <td>${g.cover_url
+            ? `<img class="admin-cover" src="${esc(safeUrl(g.cover_url))}" alt="" loading="lazy">`
+            : `<span class="admin-cover admin-cover-empty">بدون کاور</span>`}</td>
           <td>${esc(g.title)}</td>
           <td>${esc(g.genre || "—")}</td>
           <td>${num(g.rating)}</td>
@@ -72,7 +75,7 @@ function renderGames() {
             <button class="btn danger sm" data-act="del" data-id="${g.id}">حذف</button>
           </td></tr>`
       ).join("")
-    : `<tr><td colspan="6" class="empty">بازی‌ای ثبت نشده است.</td></tr>`;
+    : `<tr><td colspan="7" class="empty">بازی‌ای ثبت نشده است.</td></tr>`;
 }
 
 function renderStats() {
