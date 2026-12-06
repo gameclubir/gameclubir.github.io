@@ -144,3 +144,13 @@ th { color: var(--muted); font-weight: 600; }
 .stars button:hover { transform: scale(1.15); }
 .rate-actions { margin-top: 14px; }
 .rate-actions .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Game page cover video (iframe/video share the cover box) */
+iframe.game-cover-img { border: 0; }
+
+/* Desktop only (1024px and wider): fixed, smaller sizes for the cover/video box and gallery images.
+   Phone and tablet keep their current sizes. */
+@media (min-width: 1024px) {
+  .game-cover-img { height: 440px; aspect-ratio: auto; object-fit: cover; object-position: center 35%; }
+  .gallery img { flex: 0 0 560px; height: 315px; aspect-ratio: auto; }
+}

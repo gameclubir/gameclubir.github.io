@@ -62,6 +62,23 @@ function videoEmbed(url) {
   return `<video controls playsinline src="${esc(safeUrl(url))}"></video>`;
 }
 
+/* Cover area: plays the game's video automatically (muted, looping) when one is set.
+   Otherwise shows the cover image, or an empty placeholder. */
+function coverMedia(g) {
+  const url = g.video_url;
+  if (url) {
+    const yt = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
+    if (yt) {
+      return `<iframe class="game-cover-img game-cover-video" src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(g.title)}"></iframe>`;
+    }
+    const poster = g.cover_url ? ` poster="${esc(safeUrl(g.cover_url))}"` : "";
+    return `<video class="game-cover-img game-cover-video" src="${esc(safeUrl(url))}"${poster} autoplay muted loop controls playsinline></video>`;
+  }
+  return g.cover_url
+    ? `<img class="game-cover-img" src="${esc(safeUrl(g.cover_url))}" alt="${esc(g.title)}">`
+    : `<div class="game-cover-img game-cover-empty"></div>`;
+}
+
 function specTable(s) {
   if (!s) return `<p class="empty">—</p>`;
   const rows = [
@@ -83,17 +100,14 @@ async function initGame() {
 
   document.title = `${g.title} — GAME CLUB`;
   const gallery = g.gallery || [];
-  const coverHtml = g.cover_url
-    ? `<img class="game-cover-img" src="${esc(safeUrl(g.cover_url))}" alt="${esc(g.title)}">`
-    : `<div class="game-cover-img game-cover-empty"></div>`;
+  const coverHtml = coverMedia(g);
   const storeHtml = g.official_store_url
     ? `<div class="actions"><a class="btn" href="${esc(safeUrl(g.official_store_url))}" target="_blank" rel="noopener noreferrer">${esc(t("store"))}</a></div>`
     : "";
-  const videoHtml = g.video_url ? `<div class="player">${videoEmbed(g.video_url)}</div>` : "";
   const galleryHtml = gallery.length
     ? `<div class="gallery">${gallery.map((src) => `<img src="${esc(safeUrl(src))}" alt="${esc(g.title)}" loading="lazy">`).join("")}</div>`
     : "";
-  const mediaHtml = videoHtml || galleryHtml ? `<section class="glass panel">${videoHtml}${galleryHtml}</section>` : "";
+  const mediaHtml = galleryHtml ? `<section class="glass panel">${galleryHtml}</section>` : "";
   const parts = partsOf(g);
   const downloadHtml = parts.length
     ? `<section class="glass panel">
