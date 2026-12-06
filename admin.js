@@ -102,16 +102,16 @@ function renderStats() {
     .join("");
 }
 
-function partRow(p = {}) {
+function partRow(p = {}, n = 1) {
   return `<div class="part-row">
-    <input class="part-label" placeholder="نام پارت (مثلاً پارت ۱)" value="${esc(p.label || "")}">
+    <input class="part-label" placeholder="نام پارت (مثلاً پارت ۱)" value="${esc(p.label || `پارت ${n}`)}">
     <input class="part-url ltr" placeholder="https://..." value="${esc(p.url || "")}">
     <button class="btn danger sm rm-part" type="button">حذف</button>
   </div>`;
 }
 
 function renderParts(list) {
-  $("#parts-list").innerHTML = (list.length ? list : [{}]).map(partRow).join("");
+  $("#parts-list").innerHTML = (list.length ? list : [{}]).map((p, i) => partRow(p, i + 1)).join("");
 }
 
 function readParts() {
@@ -454,7 +454,10 @@ function initAdmin() {
   $("#login-form").addEventListener("submit", onLogin);
   $("#logout").addEventListener("click", () => sb.auth.signOut());
   $("#new-game").addEventListener("click", resetForm);
-  $("#add-part").addEventListener("click", () => $("#parts-list").insertAdjacentHTML("beforeend", partRow()));
+  $("#add-part").addEventListener("click", () => {
+    const next = document.querySelectorAll("#parts-list .part-row").length + 1;
+    $("#parts-list").insertAdjacentHTML("beforeend", partRow({}, next));
+  });
   $("#parts-list").addEventListener("click", (e) => {
     if (e.target.closest(".rm-part")) e.target.closest(".part-row").remove();
   });
