@@ -48,6 +48,29 @@ function reqLowestWin(g) {
   return found && found.length ? Math.min(...found) : null;
 }
 
+/* Graphics tiers, strongest match wins for each model found in the requirement line.
+   The lowest tier among the listed alternatives is what the game needs. */
+const GPU_TIERS = [
+  [4, /\brtx ?(2080|3\d{3}|4\d{3}|5\d{3})|\brx ?(6[7-9]\d\d|7\d{3})/i],
+  [3, /\bgtx ?(1060|1070|1080|1660)|\brtx ?20(60|70)|\brx ?(470|480|570|580|590|5\d{3}|6600)|\br9 ?(fury|290|390)/i],
+  [2, /\bgtx ?(950|960|970|980|1050|1650)|\br9 ?(270|280|285)|\brx ?(460|550|560)/i],
+  [1, /\bgtx ?\d{3}|\bgt ?\d{3}|\bhd ?\d{4}|\br7 ?\d{3}|geforce [6-9]|radeon x|intel/i],
+];
+
+/* Each listed alternative ("A / B", "A or B") is scored on its own, most specific tier first.
+   The game needs the lowest-scoring alternative the player can run. */
+const gpuTierOf = (text) => {
+  for (const [tier, re] of GPU_TIERS) if (re.test(text)) return tier;
+  return null;
+};
+
+function reqGpuTier(g) {
+  const line = specLine((g.min_specs || {}).text, "graphics|video card|gpu|کارت گرافیک|گرافیک|vga");
+  if (!line) return null;
+  const tiers = line.split(/\/|,| or | یا /i).map(gpuTierOf).filter((t) => t !== null);
+  return tiers.length ? Math.min(...tiers) : null;
+}
+
 function matchesSystem(g) {
   const ram = $("#f-ram").value;
   const os = $("#f-os").value;
@@ -58,6 +81,11 @@ function matchesSystem(g) {
   if (os) {
     const need = reqLowestWin(g);
     if (need === null || need > Number(os)) return false;
+  }
+  const gpu = $("#f-gpu").value;
+  if (gpu) {
+    const need = reqGpuTier(g);
+    if (need === null || need > Number(gpu)) return false;
   }
   return true;
 }
@@ -95,6 +123,7 @@ async function initGames() {
   $("#sort").addEventListener("change", applyFilters);
   $("#f-ram").addEventListener("change", applyFilters);
   $("#f-os").addEventListener("change", applyFilters);
+  $("#f-gpu").addEventListener("change", applyFilters);
   ALL = await fetchGames();
   applyFilters();
   restoreGamesScroll();
