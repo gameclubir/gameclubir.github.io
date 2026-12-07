@@ -242,8 +242,39 @@ function logVisit() {
   );
 }
 
+/* XP and levels. The server decides what is awarded and limits repeats (see award_xp). 100 XP per level. */
+const XP_PER_LEVEL = 100;
+const levelOf = (xp) => Math.floor((Number(xp) || 0) / XP_PER_LEVEL) + 1;
+
+async function awardXp(action, gameId = null) {
+  if (!sb) return 0;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return 0;
+  const { data, error } = await sb.rpc("award_xp", { p_action: action, p_game: gameId });
+  if (error) return 0;
+  return Number(data) || 0;
+}
+
+/* Visitor suggestions for games (home page box). Saved as pending rows; the admin reviews them in the admin panel. */
+async function submitSuggestion(e) {
+  e.preventDefault();
+  if (!CONFIGURED || !sb) return notice(t("setup_needed"));
+  const form = e.target;
+  const gameName = String(new FormData(form).get("game_name") || "").trim();
+  if (!gameName) return notice("نام بازی را وارد کن.");
+  const btn = form.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const { error } = await sb.from("game_requests").insert({ game_name: gameName });
+  btn.disabled = false;
+  if (error) return notice(error.message);
+  form.reset();
+  notice("پیشنهادت ثبت شد. ممنون!", false);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderShell();
+  const suggestForm = document.getElementById("suggest-form");
+  if (suggestForm) suggestForm.addEventListener("submit", submitSuggestion);
   if (CONFIGURED && !sb) notice(t("error"));
   if (CONFIGURED && sb) {
     loadLogo();

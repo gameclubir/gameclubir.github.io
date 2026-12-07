@@ -6,8 +6,8 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <title>GAME CLUB — هوش مصنوعی</title>
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="pages.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="pages.css?v=11">
 </head>
 <body data-page="ai">
   <div class="app">
@@ -53,6 +53,7 @@
             <label><span data-i18n="ram">رم (گیگابایت)</span><input name="ram_gb" type="number" min="1" max="1024" required></label>
             <label><span data-i18n="os">سیستم‌عامل</span><input name="os" required maxlength="120"></label>
             <label><span data-i18n="storage">فضای آزاد (گیگابایت)</span><input name="storage_gb" type="number" min="1" max="10000" required></label>
+            <label class="check-row"><input type="checkbox" name="save_specs"> ذخیره این مشخصات در پروفایلم</label>
             <button class="btn" type="submit" data-i18n="submit_pc">بررسی سازگاری</button>
           </form>
           <div id="pc-out"></div>
@@ -66,7 +67,7 @@
   <script src="vendor/supabase.js"></script>
   <script src="i18n.js?v=4"></script>
   <script src="i18n-extra.js"></script>
-  <script src="app.js?v=3"></script>
-  <script src="ai.js"></script>
+  <script src="app.js?v=5"></script>
+  <script src="ai.js?v=2"></script>
 </body>
 </html>

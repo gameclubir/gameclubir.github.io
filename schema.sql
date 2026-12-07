@@ -129,3 +129,78 @@ create policy "requests public insert" on public.game_requests for insert to ano
 create policy "requests admin read" on public.game_requests for select to authenticated using (public.is_admin());
 create policy "requests admin update" on public.game_requests for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "requests admin delete" on public.game_requests for delete to authenticated using (public.is_admin());
+
+-- حساب کاربری، علاقه‌مندی‌ها، بازی‌های اخیر، XP و نشان‌ها
+alter table public.profiles add column if not exists username text;
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists pc_specs jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists xp integer not null default 0;
+alter table public.profiles drop constraint if exists profiles_username_format;
+alter table public.profiles add constraint profiles_username_format check (username is null or username ~ '^[a-z0-9_]{3,20}$');
+create unique index if not exists profiles_username_key on public.profiles (username) where username is not null;
+revoke update on public.profiles from authenticated;
+grant update (display_name, username, avatar_url, language, last_seen, pc_specs) on public.profiles to authenticated;
+
+create table if not exists public.user_favorites (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  game_id uuid not null references public.games(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, game_id)
+);
+alter table public.user_favorites enable row level security;
+create policy "favorites own all" on public.user_favorites for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists public.user_recent_games (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  game_id uuid not null references public.games(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key (user_id, game_id)
+);
+alter table public.user_recent_games enable row level security;
+create policy "recent own all" on public.user_recent_games for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists public.xp_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null,
+  game_id uuid,
+  points integer not null,
+  day date not null,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists xp_events_once on public.xp_events
+  (user_id, action, coalesce(game_id, '00000000-0000-0000-0000-000000000000'::uuid), day);
+alter table public.xp_events enable row level security;
+create policy "xp own read" on public.xp_events for select to authenticated using (user_id = auth.uid());
+
+-- امتیاز فقط از این تابع اضافه می‌شود؛ هر اقدام یک بار (روزانه یا همیشگی) و سقف روزانه ۶۰ XP دارد.
+create or replace function public.award_xp(p_action text, p_game uuid default null)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  pts integer;
+  once_ever boolean;
+  d date;
+  spent integer;
+  n integer;
+  daily_cap constant integer := 60;
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  select v.pts, v.once_ever into pts, once_ever
+  from (values ('view', 2, false), ('download', 5, false), ('rate', 5, true), ('favorite', 3, true), ('profile', 10, true), ('compat', 3, false))
+    as v(action, pts, once_ever)
+  where v.action = p_action;
+  if pts is null then raise exception 'unknown action'; end if;
+  if p_action in ('view', 'download', 'rate', 'favorite') and p_game is null then raise exception 'game required'; end if;
+  select coalesce(sum(points), 0) into spent from public.xp_events where user_id = uid and created_at >= date_trunc('day', now());
+  if spent >= daily_cap then return 0; end if;
+  d := case when once_ever then date '1970-01-01' else current_date end;
+  insert into public.xp_events (user_id, action, game_id, points, day) values (uid, p_action, p_game, pts, d) on conflict do nothing;
+  get diagnostics n = row_count;
+  if n = 0 then return 0; end if;
+  update public.profiles set xp = xp + pts where id = uid;
+  return pts;
+end;
+$$;
+revoke all on function public.award_xp(text, uuid) from public;
+grant execute on function public.award_xp(text, uuid) to authenticated;

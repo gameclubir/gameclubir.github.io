@@ -79,9 +79,40 @@ async function onCheck(e) {
       </table>
       ${data.items.filter((i) => i.note).map((i) => `<p class="muted"><b>${esc(t(i.component))}:</b> ${esc(i.note)}</p>`).join("")}
     </div>`;
+    if (fd.get("save_specs") === "on") await saveSpecs(fd);
+    awardXp("compat");
   } catch (err) {
     out.innerHTML = `<div class="notice">${esc(err.message)}</div>`;
   }
+}
+
+// ذخیره مشخصات سیستم در پروفایل کاربر (فقط وقتی کاربر وارد شده و تیک زده باشد)
+async function saveSpecs(fd) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return notice("برای ذخیره مشخصات سیستم، وارد حساب کاربری شو.");
+  const specs = {
+    cpu: String(fd.get("cpu") || "").trim(),
+    gpu: String(fd.get("gpu") || "").trim(),
+    ram_gb: Number(fd.get("ram_gb")) || null,
+    os: String(fd.get("os") || "").trim(),
+    storage_gb: Number(fd.get("storage_gb")) || null,
+  };
+  const { error } = await sb.from("profiles").update({ pc_specs: specs }).eq("id", session.user.id);
+  if (error) return notice(error.message);
+  notice("مشخصات سیستم در پروفایلت ذخیره شد.", false);
+}
+
+// اگر کاربر وارد شده و مشخصات ذخیره دارد، فرم را از پروفایل پر می‌کنیم
+async function prefillSpecs() {
+  if (!CONFIGURED || !sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data } = await sb.from("profiles").select("pc_specs").eq("id", session.user.id).maybeSingle();
+  const s = data?.pc_specs || {};
+  const f = $("#pc-form").elements;
+  ["cpu", "gpu", "ram_gb", "os", "storage_gb"].forEach((k) => {
+    if (s[k] && f[k] && !f[k].value) f[k].value = s[k];
+  });
 }
 
 async function initAI() {
@@ -97,6 +128,7 @@ async function initAI() {
   }
   $("#rec-form").addEventListener("submit", onRecommend);
   $("#pc-form").addEventListener("submit", onCheck);
+  prefillSpecs();
 }
 
 PAGES.ai = initAI;

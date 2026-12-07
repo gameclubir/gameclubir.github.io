@@ -28,7 +28,7 @@
   }
   </script>
   <meta name="google-site-verification" content="szqPTZDykSkb3PAT4NnLDJAA6-_2-sUcoIPzHZyFrfQ" />
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body data-page="home">
   <div class="app">
@@ -99,6 +99,10 @@
           <div class="glass card">
             <h3 data-i18n="recommended">پیشنهادی</h3>
             <div class="list" id="recommended"></div>
+            <form id="suggest-form" class="suggest-mini">
+              <input name="game_name" maxlength="120" required placeholder="بازی پیشنهادی…" aria-label="نام بازی">
+              <button type="submit">ارسال</button>
+            </form>
           </div>
         </aside>
       </div>
@@ -110,6 +114,6 @@
   <script src="config.js"></script>
   <script src="vendor/supabase.js"></script>
   <script src="i18n.js?v=4"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

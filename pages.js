@@ -52,7 +52,6 @@ async function initGames() {
   });
   $("#q").addEventListener("input", applyFilters);
   $("#sort").addEventListener("change", applyFilters);
-  $("#suggest-form").addEventListener("submit", submitSuggestion);
   ALL = await fetchGames();
   applyFilters();
   restoreGamesScroll();
@@ -60,27 +59,6 @@ async function initGames() {
   $("#results").addEventListener("click", (e) => {
     if (e.target.closest("a")) saveGamesScroll();
   });
-}
-
-/* Visitor suggestions for games. Saved as pending rows; the admin reviews them in the admin panel. */
-async function submitSuggestion(e) {
-  e.preventDefault();
-  if (!CONFIGURED) return notice(t("setup_needed"));
-  const form = e.target;
-  const fd = new FormData(form);
-  const gameName = String(fd.get("game_name") || "").trim();
-  if (!gameName) return notice("نام بازی را وارد کن.");
-  const btn = form.querySelector("button[type=submit]");
-  btn.disabled = true;
-  const { error } = await sb.from("game_requests").insert({
-    game_name: gameName,
-    contact: String(fd.get("contact") || "").trim() || null,
-    note: String(fd.get("note") || "").trim() || null,
-  });
-  btn.disabled = false;
-  if (error) return notice(error.message);
-  form.reset();
-  notice("پیشنهادت ثبت شد. ممنون!", false);
 }
 
 /* Scroll memory for the games list. Saved when a game is opened; restored once on return.
@@ -199,6 +177,7 @@ async function initGame() {
           <span>${esc(t("platforms"))}: <b>${esc((g.platforms || []).join("، ") || "—")}</b></span>
         </div>
         ${storeHtml}
+        <div id="fav-box" class="fav-box"></div>
       </div>
     </section>
 
@@ -220,6 +199,9 @@ async function initGame() {
 
   startCoverVideo();
   countView(g);
+  recordRecent(g);
+  awardXp("view", g.id);
+  bindFavorite(g);
   bindDownloads(g);
   bindRating(g);
 }
@@ -242,6 +224,7 @@ function bindDownloads(g) {
     a.addEventListener("click", async () => {
       const { error } = await sb.rpc("count_game_download", { p_game: g.id });
       if (error) console.warn("GAME CLUB download count failed:", error);
+      else awardXp("download", g.id);
     })
   );
 }
@@ -280,10 +263,54 @@ async function bindRating(g) {
     );
     if (error) return notice(error.message);
     saved = picked;
+    awardXp("rate", g.id);
     draw();
     notice(t("rated_thanks"), false);
     const { data: fresh } = await sb.from("games").select("user_rating_avg,user_rating_count").eq("id", g.id).maybeSingle();
     if (fresh) $("#user-avg").textContent = `${num(Number(fresh.user_rating_avg).toFixed(1))} (${num(fresh.user_rating_count)})`;
+  };
+}
+
+/* Recently viewed games (signed-in users). One row per game, updated on each visit. */
+async function recordRecent(g) {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  await sb.from("user_recent_games").upsert(
+    { user_id: session.user.id, game_id: g.id, viewed_at: new Date().toISOString() },
+    { onConflict: "user_id,game_id" }
+  );
+}
+
+/* Favorite toggle on the game page (signed-in users). */
+async function bindFavorite(g) {
+  const host = $("#fav-box");
+  if (!host || !sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    host.innerHTML = `<p class="muted">${esc(t("rate_login"))} <a href="profile.html">${esc(t("profile"))}</a></p>`;
+    return;
+  }
+  const uid = session.user.id;
+  const { data: row } = await sb.from("user_favorites").select("game_id").eq("user_id", uid).eq("game_id", g.id).maybeSingle();
+  let on = !!row;
+  const draw = () => {
+    host.innerHTML = `<button type="button" class="btn ${on ? "" : "ghost"}" id="fav-toggle">${on ? "★ در علاقه‌مندی‌ها" : "☆ افزودن به علاقه‌مندی‌ها"}</button>`;
+  };
+  draw();
+  host.onclick = async (e) => {
+    if (!e.target.closest("#fav-toggle")) return;
+    if (on) {
+      const { error } = await sb.from("user_favorites").delete().eq("user_id", uid).eq("game_id", g.id);
+      if (error) return notice(error.message);
+      on = false;
+    } else {
+      const { error } = await sb.from("user_favorites").insert({ user_id: uid, game_id: g.id });
+      if (error) return notice(error.message);
+      on = true;
+      awardXp("favorite", g.id);
+    }
+    draw();
   };
 }
 
