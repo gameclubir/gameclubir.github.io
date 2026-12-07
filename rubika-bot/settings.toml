@@ -1,0 +1,74 @@
+# ==========================================================
+#  تنظیمات ربات انتشار بازی‌های GAME CLUB در روبیکا
+#  فقط همین فایل را ویرایش کنید. کد پایتون را دست نزنید.
+# ==========================================================
+
+[site]
+# آدرس عمومی سایت؛ لینک هر پست از این آدرس ساخته می‌شود
+public_base_url = "https://gameclubir.github.io"
+# صفحه‌ی جزئیات بازی. لینک پست می‌شود: game.html?id=<شناسه‌ی بازی>
+game_page = "game.html"
+# مسیر config.js سایت. آدرس Supabase و کلید anon از همین فایل خوانده می‌شود.
+site_config_js = "../config.js"
+
+[source]
+# داده‌ها مستقیم از Supabase خوانده می‌شوند (همان جدولی که سایت نمایش می‌دهد)
+table = "games"
+# فقط بازی‌هایی که این ستون true باشد پست می‌شوند (سایت هم همین فیلتر را دارد)
+active_column = "is_active"
+# بازی‌هایی که سازنده‌شان یکی از این‌ها باشد پست نمی‌شوند.
+# «Sample Studio» بازی‌های نمونه‌ی schema.sql است و خیالی‌اند.
+ignore_developers = ["Sample Studio"]
+# اگر هرکدام از این ستون‌ها خالی باشد، آن بازی پست نمی‌شود
+required_fields = ["title"]
+# سقف طول توضیحات در پست (کاراکتر)
+max_description_chars = 500
+request_timeout_seconds = 20
+
+[post]
+# false یعنی فقط بررسی و بدون ارسال
+enabled = true
+# شناسه‌ی چت کانال روبیکا (در صورت نیاز از پشتیبانی/مستندات روبیکا تأیید کنید)
+chat_id = "@GameClub_PC_PS"
+# حداکثر تعداد پست در هر اجرا
+max_per_run = 2
+# اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند (جلوگیری از ارسال انبوه)
+baseline_on_first_run = true
+# کمترین فاصله‌ی بین دو اجرای واقعی (ساعت). باید کمتر از فاصله‌ی cron در workflow باشد.
+check_interval_hours = 5
+# سقف طول متن پست (کاراکتر)
+max_chars = 3500
+
+[template]
+title = "🎮 {title}"
+description_heading = "📝 توضیحات:"
+requirements_heading = "💻 حداقل سیستم مورد نیاز:"
+download_heading = "📦 اطلاعات دانلود:"
+link_heading = "🔗 مشاهده مشخصات و دانلود بازی:"
+# خالی بماند اگر نمی‌خواهید
+footer = ""
+
+# کلیدها نام فیلدهای min_specs در سایت هستند (os, cpu, gpu, ram_gb, storage_gb)
+[template.requirement_labels]
+os = "سیستم‌عامل:"
+cpu = "پردازنده:"
+ram_gb = "رم:"
+gpu = "کارت گرافیک:"
+storage_gb = "فضای مورد نیاز:"
+
+# کلیدها نام ستون‌های جدول games هستند
+# نکته: «وضعیت تست» در جدول games ستون ندارد، پس نمایش داده نمی‌شود.
+[template.download_labels]
+download_size = "حجم بازی:"
+download_password = "رمز فایل:"
+
+[rubika]
+# تأیید: آدرس و نام متد باید با مستندات رسمی Rubika Bot API بررسی شود.
+api_base_url = "https://botapi.rubika.ir/v3"
+send_method = "sendMessage"
+timeout_seconds = 20
+max_retries = 3
+
+[paths]
+state_file = "data/published.json"
+last_run_file = "data/last_run.json"
