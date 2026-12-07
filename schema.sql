@@ -204,3 +204,8 @@ end;
 $$;
 revoke all on function public.award_xp(text, uuid) from public;
 grant execute on function public.award_xp(text, uuid) to authenticated;
+
+-- سخت‌گیری دسترسی توابع SECURITY DEFINER
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.refresh_game_rating() from public, anon, authenticated;
+revoke execute on function public.award_xp(text, uuid) from anon;

@@ -15,7 +15,7 @@
   <meta property="og:description" content="فهرست بازی‌های کامپیوتری گیم کلاب با ژانر، تصویر و مشخصات سیستم مورد نیاز.">
   <meta property="og:url" content="https://gameclubir.github.io/games.html">
   <link rel="stylesheet" href="styles.css?v=4">
-  <link rel="stylesheet" href="pages.css?v=11">
+  <link rel="stylesheet" href="pages.css?v=14">
 </head>
 <body data-page="games">
   <div class="app">
@@ -30,6 +30,21 @@
           <option value="rating" data-i18n="sort_rating">بالاترین امتیاز</option>
           <option value="title" data-i18n="sort_title">عنوان</option>
         </select>
+        <select id="f-ram" class="lang glass spec-sel" aria-label="رم سیستم من">
+          <option value="">رم: همه</option>
+          <option value="2">۲ گیگ</option>
+          <option value="4">۴ گیگ</option>
+          <option value="8">۸ گیگ</option>
+          <option value="16">۱۶ گیگ</option>
+          <option value="32">۳۲ گیگ</option>
+        </select>
+        <select id="f-os" class="lang glass spec-sel" aria-label="ویندوز سیستم من">
+          <option value="">ویندوز: همه</option>
+          <option value="7">Windows 7</option>
+          <option value="8">Windows 8</option>
+          <option value="10">Windows 10</option>
+          <option value="11">Windows 11</option>
+        </select>
       </header>
       <div id="notice" class="notice hidden"></div>
       <div class="chips" id="cats" style="margin-bottom:18px"></div>
@@ -43,6 +58,6 @@
   <script src="i18n.js?v=4"></script>
   <script src="i18n-extra.js"></script>
   <script src="app.js?v=5"></script>
-  <script src="pages.js?v=11"></script>
+  <script src="pages.js?v=12"></script>
 </body>
 </html>

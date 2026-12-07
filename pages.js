@@ -22,13 +22,54 @@ function markChips() {
   document.querySelectorAll("#cats .chip").forEach((c) => c.classList.toggle("on", c.dataset.cat === ACTIVE_CAT));
 }
 
+/* System-spec filters. Requirement text is free-form, so each value is read from its
+   "Memory:" / "OS:" line. A game with no readable value is hidden while that filter is set. */
+const WIN_RANK = { xp: 5, vista: 6, "7": 7, "8": 8, "8.1": 8, "10": 10, "11": 11 };
+
+const normDigits = (s) =>
+  String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+function specLine(text, labels) {
+  const re = new RegExp("^\\s*(" + labels + ")\\s*:", "i");
+  const line = normDigits(text || "").split("\n").find((l) => re.test(l));
+  return line ? line.replace(re, "") : null;
+}
+
+function reqRamGb(g) {
+  const line = specLine((g.min_specs || {}).text, "memory|ram|حافظه|رم");
+  const m = line && line.match(/(\d+(?:\.\d+)?)\s*(gb|گیگ|g\b|mb)/i);
+  if (!m) return null;
+  return /mb/i.test(m[2]) ? Number(m[1]) / 1024 : Number(m[1]);
+}
+
+function reqLowestWin(g) {
+  const line = specLine((g.min_specs || {}).text, "operating system|os|سیستم[\u200c ]?عامل");
+  const found = line && [...line.matchAll(/\b(xp|vista|8\.1|7|8|10|11)\b/gi)].map((m) => WIN_RANK[m[1].toLowerCase()]);
+  return found && found.length ? Math.min(...found) : null;
+}
+
+function matchesSystem(g) {
+  const ram = $("#f-ram").value;
+  const os = $("#f-os").value;
+  if (ram) {
+    const need = reqRamGb(g);
+    if (need === null || need > Number(ram)) return false;
+  }
+  if (os) {
+    const need = reqLowestWin(g);
+    if (need === null || need > Number(os)) return false;
+  }
+  return true;
+}
+
 function applyFilters() {
   const q = $("#q").value.trim().toLowerCase();
   const cmp = SORTS[$("#sort").value];
   let list = ALL.filter(
     (g) =>
       (!ACTIVE_CAT || (g.categories || []).includes(ACTIVE_CAT)) &&
-      (!q || [g.title, g.developer, g.genre].join(" ").toLowerCase().includes(q))
+      (!q || [g.title, g.developer, g.genre].join(" ").toLowerCase().includes(q)) &&
+      matchesSystem(g)
   );
   if (cmp) list = list.sort(cmp);
   $("#results").innerHTML = list.length ? list.map(gameCard).join("") : `<p class="empty">${esc(t("no_results"))}</p>`;
@@ -52,6 +93,8 @@ async function initGames() {
   });
   $("#q").addEventListener("input", applyFilters);
   $("#sort").addEventListener("change", applyFilters);
+  $("#f-ram").addEventListener("change", applyFilters);
+  $("#f-os").addEventListener("change", applyFilters);
   ALL = await fetchGames();
   applyFilters();
   restoreGamesScroll();

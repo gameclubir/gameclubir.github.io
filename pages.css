@@ -181,3 +181,29 @@ iframe.game-cover-img { border: 0; }
 .mini-card img { width: 56px; height: 36px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
 .mini-card span { font-size: 0.85rem; line-height: 1.4; }
 .fav-box { margin-top: 12px; }
+
+/* Admin user activity panel: more compact on phones only */
+@media (max-width: 820px) {
+  [data-panel="users"] #user-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  [data-panel="users"] .stat { padding: 10px 12px; }
+  [data-panel="users"] .stat b { font-size: 1.2rem; }
+  [data-panel="users"] .stat span { font-size: 0.72rem; }
+  [data-panel="users"] .section { padding: 14px; }
+  [data-panel="users"] table { font-size: 0.8rem; }
+  [data-panel="users"] th,
+  [data-panel="users"] td { padding: 6px 4px; }
+  /* language column hidden on phones to save width */
+  [data-panel="users"] th:nth-child(5),
+  [data-panel="users"] td:nth-child(5) { display: none; }
+  [data-panel="users"] td.ltr { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Admin stat cards (overview tab and users tab): compact on every device */
+[data-panel="stats"] #stats, [data-panel="users"] #user-stats { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+[data-panel="stats"] #stats .stat, [data-panel="users"] #user-stats .stat { padding: 10px 12px; }
+[data-panel="stats"] #stats .stat b, [data-panel="users"] #user-stats .stat b { font-size: 1.2rem; }
+[data-panel="stats"] #stats .stat span, [data-panel="users"] #user-stats .stat span { font-size: 0.72rem; }
+
+/* System-spec selects on the games page: compact, wrap onto a second row when space is tight */
+.topbar:has(.spec-sel) { flex-wrap: wrap; }
+select.spec-sel { padding: 8px 12px; font-size: 0.85rem; }
