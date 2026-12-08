@@ -47,15 +47,19 @@ def build_post(
         lines += ["", esc(template.download_heading), *downloads]
 
     part_count = len(_valid_parts(game.get("download_parts")))
+    count_linked = False
     if part_count and template.parts_line:
         line = template.parts_line.format(count=part_count)
         if html_mode:
+            # در تلگرام خط تعداد پارت خودش لینک صفحه‌ی بازی است، پس لینک جداگانه لازم نیست
             line = f'<a href="{html_lib.escape(page_url, quote=True)}">{esc(line)}</a>'
+            count_linked = True
         else:
             line = esc(line)
         lines += ["", line]
 
-    lines += ["", esc(template.link_heading), esc(page_url)]
+    if not count_linked:
+        lines += ["", esc(template.link_heading), esc(page_url)]
     if template.footer:
         lines += ["", esc(template.footer)]
 
