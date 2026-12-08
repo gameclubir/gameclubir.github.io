@@ -41,7 +41,8 @@ max_chars = 3500
 
 [template]
 title = "🎮 {title}"
-description_heading = "📝 توضیحات:"
+# خالی بماند تا بخش توضیحات در پست نمایش داده نشود
+description_heading = ""
 requirements_heading = "💻 حداقل سیستم مورد نیاز:"
 download_heading = "📦 اطلاعات دانلود:"
 link_heading = "🔗 مشاهده مشخصات و دانلود بازی:"
@@ -89,7 +90,8 @@ max_retries = 3
 # عنوان و توضیحات هر بازی همان متنی است که در سایت/جدول ثبت شده است.
 [telegram.template]
 title = "🎮 {title}"
-description_heading = "📝 Description:"
+# empty = do not show the description section in the post
+description_heading = ""
 requirements_heading = "💻 Minimum System Requirements:"
 download_heading = "📦 Download Info:"
 link_heading = "🔗 View details & download:"

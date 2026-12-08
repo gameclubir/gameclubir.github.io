@@ -210,6 +210,17 @@ class FakeSender:
 NOW = datetime(2026, 12, 8, tzinfo=timezone.utc)
 
 
+class EmptyDescriptionHeadingTests(unittest.TestCase):
+    def test_empty_heading_omits_description_section(self):
+        from bot.formatter import build_post
+
+        template = _settings(Path(tempfile.mkdtemp())).template
+        template = TemplateSettings(**{**template.__dict__, "description_heading": ""})
+        game = dict(FIXTURE_GAME)
+        post = build_post(game, "https://example.test/game.html?id=1", template, 3500, 500)
+        self.assertNotIn(game["description"][:20], post)
+
+
 class PublisherTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
