@@ -5,8 +5,8 @@
       "baselined": 0,
       "edit_failed": 0,
       "edited": 0,
-      "failed": 0,
-      "new": 0,
+      "failed": 1,
+      "new": 1,
       "posted": 0,
       "skipped": 0
     },
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T07:39:10.901863+00:00",
-  "started_at": "2026-12-08T07:39:08.790592+00:00",
+  "finished_at": "2026-12-08T07:41:50.829949+00:00",
+  "started_at": "2026-12-08T07:41:45.467142+00:00",
   "status": "partial"
 }
