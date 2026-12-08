@@ -2,8 +2,8 @@
 
 هر بخش فقط وقتی نمایش داده می‌شود که مقدارش در داده‌ها باشد؛ چیزی حدس زده نمی‌شود.
 - لینک صفحه‌ی بازی همیشه در پست هست.
-- لینک‌های دانلود پارت‌ها (download_parts) اگر در سایت ثبت شده باشند، اضافه می‌شوند.
-- html_mode=True (برای تلگرام): لینک‌ها به‌صورت متن لینک‌دار و همه‌ی متن‌ها escape می‌شوند.
+- اگر پارت‌ها (download_parts) در سایت ثبت شده باشند، تعدادشان در یک خط نوشته می‌شود و آن خط به صفحه‌ی بازی لینک می‌شود.
+- html_mode=True (برای تلگرام): متن لینک‌دار و همه‌ی متن‌ها escape می‌شوند.
 """
 from __future__ import annotations
 
@@ -46,11 +46,14 @@ def build_post(
     if downloads:
         lines += ["", esc(template.download_heading), *downloads]
 
-    parts = _download_parts(game.get("download_parts"), html_mode)
-    if parts:
-        if template.parts_heading:
-            lines += ["", esc(template.parts_heading)]
-        lines += parts
+    part_count = len(_valid_parts(game.get("download_parts")))
+    if part_count and template.parts_line:
+        line = template.parts_line.format(count=part_count)
+        if html_mode:
+            line = f'<a href="{html_lib.escape(page_url, quote=True)}">{esc(line)}</a>'
+        else:
+            line = esc(line)
+        lines += ["", line]
 
     lines += ["", esc(template.link_heading), esc(page_url)]
     if template.footer:
@@ -62,23 +65,18 @@ def build_post(
     return text
 
 
-def _download_parts(raw, html_mode: bool) -> list[str]:
-    """download_parts همان فهرستی از {label, url} است که در پنل ادمین ذخیره می‌شود. فقط لینک‌های http(s) قبول می‌شوند."""
+def _valid_parts(raw) -> list[dict]:
+    """download_parts همان فهرستی از {label, url} است که در پنل ادمین ذخیره می‌شود. فقط لینک‌های http(s) شمرده می‌شوند."""
     if not isinstance(raw, list):
         return []
-    rows = []
-    for index, part in enumerate(raw, start=1):
+    valid = []
+    for part in raw:
         if not isinstance(part, dict):
             continue
         url = str(part.get("url") or "").strip()
-        if not url.startswith(("https://", "http://")):
-            continue
-        label = _clean(part.get("label")) or str(index)
-        if html_mode:
-            rows.append(f'- <a href="{html_lib.escape(url, quote=True)}">{html_lib.escape(label, quote=False)}</a>')
-        else:
-            rows.append(f"- {label}: {url}")
-    return rows
+        if url.startswith(("https://", "http://")):
+            valid.append(part)
+    return valid
 
 
 def _requirement_rows(specs, labels: dict[str, str], esc) -> list[str]:

@@ -46,8 +46,8 @@ description_heading = ""
 requirements_heading = "💻 حداقل سیستم مورد نیاز:"
 download_heading = "📦 اطلاعات دانلود:"
 link_heading = "🔗 مشاهده مشخصات و دانلود بازی:"
-# عنوان بخش لینک‌های پارت‌های دانلود؛ خالی بماند اگر نمی‌خواهید
-parts_heading = "📥 لینک‌های دانلود:"
+# خط تعداد پارت‌ها؛ {count} با تعداد پارت پر می‌شود. خط به صفحه‌ی بازی لینک می‌شود. خالی بماند اگر نمی‌خواهید
+parts_line = "📥 تعداد پارت: {count}"
 # پایین همه‌ی پست‌ها
 footer = "📢 کانال ما: @GameClub_PC_PS"
 
@@ -99,7 +99,7 @@ description_heading = ""
 requirements_heading = "💻 Minimum System Requirements:"
 download_heading = "📦 Download Info:"
 link_heading = "🔗 View details & download:"
-parts_heading = "📥 Download links:"
+parts_line = "📥 Number of parts: {count}"
 footer = "📢 Join our channel: @GameClub_PC_PS"
 
 [telegram.template.requirement_labels]

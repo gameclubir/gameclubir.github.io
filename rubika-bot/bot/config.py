@@ -61,7 +61,7 @@ class TemplateSettings:
     footer: str
     requirement_labels: dict[str, str]
     download_labels: dict[str, str]
-    parts_heading: str = ""
+    parts_line: str = ""
 
 
 @dataclass(frozen=True)
@@ -134,7 +134,7 @@ def _load_template(section: dict, where: str) -> TemplateSettings:
         footer=str(_get(section, "footer", where)).strip(),
         requirement_labels=dict(_get(section, "requirement_labels", where)),
         download_labels=dict(_get(section, "download_labels", where)),
-        parts_heading=str(section.get("parts_heading", "")).strip(),
+        parts_line=str(section.get("parts_line", "")).strip(),
     )
 
 
