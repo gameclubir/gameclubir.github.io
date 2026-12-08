@@ -1,26 +1,26 @@
 {
-  "active": 18,
+  "active": 19,
   "destinations": {
     "تلگرام": {
       "baselined": 0,
       "edit_failed": 0,
       "edited": 0,
       "failed": 0,
-      "new": 0,
-      "posted": 0,
+      "new": 1,
+      "posted": 1,
       "skipped": 0
     },
     "روبیکا": {
       "baselined": 0,
       "edit_failed": 0,
       "edited": 0,
-      "failed": 1,
-      "new": 1,
+      "failed": 2,
+      "new": 2,
       "posted": 0,
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T12:00:53.879609+00:00",
-  "started_at": "2026-12-08T12:00:51.313400+00:00",
+  "finished_at": "2026-12-08T12:30:48.419921+00:00",
+  "started_at": "2026-12-08T12:30:44.462640+00:00",
   "status": "partial"
 }
