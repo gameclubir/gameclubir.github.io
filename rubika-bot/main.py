@@ -46,6 +46,7 @@ def _destinations(settings: Settings) -> list[Destination]:
             max_per_run=settings.post.max_per_run,
             baseline_on_first_run=settings.post.baseline_on_first_run,
             state_file=settings.state_file,
+            template=settings.template,
             make_sender=lambda token: RubikaClient(token, settings.rubika),
         ),
         Destination(
@@ -56,6 +57,7 @@ def _destinations(settings: Settings) -> list[Destination]:
             max_per_run=settings.telegram.max_per_run,
             baseline_on_first_run=settings.telegram.baseline_on_first_run,
             state_file=settings.telegram_state_file,
+            template=settings.telegram_template,
             make_sender=lambda token: TelegramClient(token, settings.telegram),
         ),
     ]

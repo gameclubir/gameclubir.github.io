@@ -73,9 +73,9 @@ max_retries = 3
 # ---- کانال تلگرام ----
 # تا وقتی شناسه‌ی کانال را ننوشته‌اید و enabled را true نکرده‌اید، تلگرام اجرا نمی‌شود.
 # توکن ربات تلگرام فقط در GitHub Secrets با نام TELEGRAM_BOT_TOKEN است.
-enabled = false
-# یوزرنیم کانال تلگرام، مثلاً "@GameClubPC". ربات باید در کانال ادمین با دسترسی ارسال پیام باشد.
-chat_id = ""
+enabled = true
+# یوزرنیم کانال تلگرام. ربات باید در کانال ادمین با دسترسی ارسال پیام باشد. ربات باید در کانال ادمین با دسترسی ارسال پیام باشد.
+chat_id = "@GameClub_PC_PS"
 # حداکثر تعداد پست در هر اجرا
 max_per_run = 2
 # اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند
@@ -84,6 +84,27 @@ baseline_on_first_run = true
 api_base_url = "https://api.telegram.org"
 timeout_seconds = 20
 max_retries = 3
+
+# قالب پست تلگرام (به انگلیسی). متن‌های ثابت این بخش‌اند؛
+# عنوان و توضیحات هر بازی همان متنی است که در سایت/جدول ثبت شده است.
+[telegram.template]
+title = "🎮 {title}"
+description_heading = "📝 Description:"
+requirements_heading = "💻 Minimum System Requirements:"
+download_heading = "📦 Download Info:"
+link_heading = "🔗 View details & download:"
+footer = ""
+
+[telegram.template.requirement_labels]
+os = "OS:"
+cpu = "CPU:"
+ram_gb = "RAM:"
+gpu = "GPU:"
+storage_gb = "Storage:"
+
+[telegram.template.download_labels]
+download_size = "Size:"
+download_password = "Password:"
 
 [paths]
 state_file = "data/published.json"

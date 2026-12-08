@@ -169,6 +169,16 @@ def _settings(state_dir: Path) -> Settings:
             api_base_url="https://botapi.rubika.ir/v3", send_method="sendMessage", timeout_seconds=5, max_retries=1
         ),
         telegram=TG_SETTINGS,
+        telegram_template=TemplateSettings(
+            title="🎮 {title}",
+            description_heading="📝 Description:",
+            requirements_heading="💻 Minimum System Requirements:",
+            download_heading="📦 Download Info:",
+            link_heading="🔗 View details & download:",
+            footer="",
+            requirement_labels={"os": "OS:"},
+            download_labels={"download_size": "Size:"},
+        ),
         state_file=state_dir / "published.json",
         telegram_state_file=state_dir / "published-telegram.json",
         last_run_file=state_dir / "last_run.json",
@@ -218,6 +228,7 @@ class PublisherTests(unittest.TestCase):
             max_per_run=max_per_run,
             baseline_on_first_run=baseline,
             state_file=self.dir / state,
+            template=self.settings.template,
             make_sender=lambda token: FakeSender(),
         )
 

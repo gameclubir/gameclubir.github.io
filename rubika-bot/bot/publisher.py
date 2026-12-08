@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from .config import Settings
+from .config import Settings, TemplateSettings
 from .formatter import build_post, game_page_url
 from .rubika import RubikaError
 from .state import load_state, save_state
@@ -37,6 +37,7 @@ class Destination:
     max_per_run: int
     baseline_on_first_run: bool
     state_file: Path
+    template: TemplateSettings
     make_sender: Callable[[str], Sender]
 
 
@@ -85,7 +86,7 @@ def publish_destination(
             text = build_post(
                 game,
                 page_url,
-                settings.template,
+                dest.template,
                 settings.post.max_chars,
                 settings.source.max_description_chars,
             )
