@@ -6,8 +6,8 @@
       "edit_failed": 0,
       "edited": 0,
       "failed": 0,
-      "new": 1,
-      "posted": 1,
+      "new": 0,
+      "posted": 0,
       "skipped": 0
     },
     "روبیکا": {
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T07:47:47.933043+00:00",
-  "started_at": "2026-12-08T07:47:43.251228+00:00",
+  "finished_at": "2026-12-08T07:52:36.172372+00:00",
+  "started_at": "2026-12-08T07:52:33.525372+00:00",
   "status": "partial"
 }
