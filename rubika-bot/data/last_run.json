@@ -3,7 +3,7 @@
   "destinations": {
     "تلگرام": {
       "baselined": 0,
-      "edit_failed": 0,
+      "edit_failed": 2,
       "edited": 0,
       "failed": 0,
       "new": 0,
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T21:30:45.256881+00:00",
-  "started_at": "2026-12-08T21:30:39.883861+00:00",
+  "finished_at": "2026-12-08T21:40:08.369802+00:00",
+  "started_at": "2026-12-08T21:40:01.630884+00:00",
   "status": "partial"
 }
