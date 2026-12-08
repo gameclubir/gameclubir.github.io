@@ -46,8 +46,10 @@ description_heading = ""
 requirements_heading = "💻 حداقل سیستم مورد نیاز:"
 download_heading = "📦 اطلاعات دانلود:"
 link_heading = "🔗 مشاهده مشخصات و دانلود بازی:"
-# خالی بماند اگر نمی‌خواهید
-footer = ""
+# عنوان بخش لینک‌های پارت‌های دانلود؛ خالی بماند اگر نمی‌خواهید
+parts_heading = "📥 لینک‌های دانلود:"
+# پایین همه‌ی پست‌ها
+footer = "📢 کانال ما: @GameClub_PC_PS"
 
 # کلیدها نام فیلدهای min_specs در سایت هستند (os, cpu, gpu, ram_gb, storage_gb)
 [template.requirement_labels]
@@ -97,7 +99,8 @@ description_heading = ""
 requirements_heading = "💻 Minimum System Requirements:"
 download_heading = "📦 Download Info:"
 link_heading = "🔗 View details & download:"
-footer = ""
+parts_heading = "📥 Download links:"
+footer = "📢 Join our channel: @GameClub_PC_PS"
 
 [telegram.template.requirement_labels]
 os = "OS:"

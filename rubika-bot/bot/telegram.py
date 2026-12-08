@@ -52,20 +52,24 @@ class TelegramClient:
         return text.replace(self._token, "***")
 
     def send_text(self, chat_id: str, text: str) -> dict:
-        return self._call("sendMessage", {"chat_id": chat_id, "text": text})
+        return self._call("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
 
     def edit_text(self, chat_id: str, message_id: int, text: str) -> dict:
-        return self._call("editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text})
+        return self._call(
+            "editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text, "parse_mode": "HTML"}
+        )
 
     def send_photo(self, chat_id: str, photo_url: str, caption: str) -> dict:
         if len(caption) > MAX_CAPTION_LENGTH:
             raise TelegramError(f"کپشن عکس از {MAX_CAPTION_LENGTH} کاراکتر بیشتر است")
-        return self._call("sendPhoto", {"chat_id": chat_id, "photo": photo_url, "caption": caption})
+        return self._call(
+            "sendPhoto", {"chat_id": chat_id, "photo": photo_url, "caption": caption, "parse_mode": "HTML"}
+        )
 
     def edit_media(self, chat_id: str, message_id: int, photo_url: str, caption: str) -> dict:
         if len(caption) > MAX_CAPTION_LENGTH:
             raise TelegramError(f"کپشن عکس از {MAX_CAPTION_LENGTH} کاراکتر بیشتر است")
-        media = {"type": "photo", "media": photo_url, "caption": caption}
+        media = {"type": "photo", "media": photo_url, "caption": caption, "parse_mode": "HTML"}
         return self._call("editMessageMedia", {"chat_id": chat_id, "message_id": message_id, "media": media})
 
     def _call(self, method: str, payload: dict) -> dict:

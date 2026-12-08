@@ -60,6 +60,7 @@ def _destinations(settings: Settings) -> list[Destination]:
             template=settings.telegram_template,
             make_sender=lambda token: TelegramClient(token, settings.telegram),
             max_edits_per_run=settings.telegram.max_edits_per_run,
+            html=True,
         ),
     ]
 

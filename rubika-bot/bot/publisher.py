@@ -36,6 +36,7 @@ class Destination:
     template: TemplateSettings
     make_sender: Callable[[str], object]
     max_edits_per_run: int = 0
+    html: bool = False
 
 
 def pending_games(games: list[dict], known: dict) -> list[dict]:
@@ -60,6 +61,7 @@ def _render(game: dict, settings: Settings, dest: Destination) -> str:
         dest.template,
         settings.post.max_chars,
         settings.source.max_description_chars,
+        html_mode=dest.html,
     )
 
 
