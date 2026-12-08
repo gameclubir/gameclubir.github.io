@@ -133,3 +133,17 @@ python -m unittest discover -s tests -v
 | `اجرای قبلی خیلی نزدیک بوده` | عادی است؛ برای اجرای فوری از **Run workflow** استفاده کنید |
 
 توکن هیچ‌وقت در لاگ چاپ نمی‌شود.
+
+## زمان‌بندی هر ۳۰ دقیقه (cron-job.org)
+
+زمان‌بندی داخلی GitHub (`schedule`) گاهی اجرا نمی‌شود. برای همین یک کار در [cron-job.org](https://console.cron-job.org) هر ۳۰ دقیقه ربات را از طریق API اجرا می‌کند.
+
+- **آدرس:** `https://api.github.com/repos/gameclubir/gameclubir.github.io/actions/workflows/rubika-bot.yml/dispatches`
+- **متد:** `POST`
+- **هدرها:** `Accept: application/vnd.github+json`، `X-GitHub-Api-Version: 2022-11-28`، `Content-Type: application/json`، `Authorization: Bearer <توکن>`
+- **بدنه:** `{"ref":"main"}`
+- **موفقیت:** کد `204`
+
+توکن یک Fine-grained PAT است با دسترسی فقط به مخزن `gameclubir.github.io` و **Actions: Read and write**. توکن فقط داخل هدر `Authorization` در cron-job.org قرار دارد و در مخزن یا چت ذخیره نمی‌شود.
+
+**نکته:** توکن تا تاریخ انقضایش معتبر است. قبل از انقضا یک توکن جدید با همین دسترسی بساز و هدر را به‌روز کن. اگر کد `401` بیاید توکن اشتباه است؛ `403` یعنی دسترسی Actions ندارد؛ `404` یعنی آدرس یا نام مخزن غلط است.

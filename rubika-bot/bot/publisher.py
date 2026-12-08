@@ -105,6 +105,12 @@ def _apply_edits(dest, games, settings, sender, state: State, now: datetime) -> 
                     continue
                 sender.edit_text(dest.chat_id, entry["message_id"], text)
         except SEND_ERRORS as exc:
+            if "message to edit not found" in str(exc):
+                # پیام قبلی در کانال وجود ندارد (مثلاً دستی پاک شده)؛ دیگر هر اجرا تلاش نمی‌کنیم
+                entry.pop("message_id", None)
+                save_state(dest.state_file, state)
+                log.warning("[%s] پیام قبلی «%s» در کانال پیدا نشد؛ دیگر ویرایش نمی‌شود.", dest.name, entry.get("title", game_id))
+                continue
             log.error("[%s] ویرایش «%s» ناموفق بود: %s", dest.name, entry.get("title", game_id), exc)
             counts["edit_failed"] += 1
             continue

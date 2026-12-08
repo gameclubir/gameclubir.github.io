@@ -404,6 +404,23 @@ class EditFlowTests(unittest.TestCase):
         self._post_one(dest, changed, retry)
         self.assertEqual(len(retry.edits), 1)
 
+    def test_missing_message_is_not_retried_forever(self):
+        dest = self._dest()
+        games = _games(2)
+        self._post_one(dest, games[:1], EditSender())
+        self._post_one(dest, games[:2], EditSender())
+        changed = _changed(games[:2], 1, "بازی تغییر یافته")
+
+        result = publish_destination(dest, changed, self.settings, MissingMessageSender(), NOW, dry_run=False)
+        self.assertEqual(result["edit_failed"], 0)
+        state = load_state(dest.state_file)
+        posted = [e for e in state.games.values() if e.get("status") == "posted"]
+        self.assertTrue(all("message_id" not in e for e in posted))
+
+        next_run = EditSender()
+        self._post_one(dest, changed, next_run)
+        self.assertEqual(next_run.edits, [])
+
     def test_edits_respect_max_edits_per_run(self):
         dest = self._dest(max_edits=1)
         games = _games(3)
@@ -434,6 +451,11 @@ class EditFlowTests(unittest.TestCase):
         result = publish_destination(dest, changed, self.settings, plain, NOW, dry_run=False)
         self.assertEqual(result["edited"], 0)
         self.assertEqual(plain.sent, [])
+
+
+class MissingMessageSender(EditSender):
+    def edit_text(self, chat_id, message_id, text):
+        raise TelegramError("HTTP 400: Bad Request: message to edit not found")
 
 
 class TelegramEditTests(unittest.TestCase):
