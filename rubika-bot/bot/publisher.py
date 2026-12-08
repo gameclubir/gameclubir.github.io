@@ -1,7 +1,7 @@
 """انتشار بازی‌ها به یک مقصد (روبیکا یا تلگرام).
 
-- بازی‌های جدید پست می‌شوند.
-- اگر متن پست یک بازی که قبلاً پست شده تغییر کند، همان پست ویرایش می‌شود (فقط وقتی مقصد از ویرایش پشتیبانی کند).
+- بازی‌های جدید پست می‌شوند. اگر مقصد عکس پشتیبانی کند و بازی کاور داشته باشد، کاور با متن پست فرستاده می‌شود.
+- اگر متن یا کاور یک بازی که قبلاً پست شده تغییر کند، همان پست ویرایش می‌شود (فقط وقتی مقصد از ویرایش پشتیبانی کند).
 هر مقصد فایل وضعیت خودش را دارد، پس پست شدن در یکی روی دیگری اثر نمی‌گذارد.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from .config import Settings, TemplateSettings
 from .formatter import build_post, game_page_url
 from .rubika import RubikaError
 from .state import State, load_state, save_state
-from .telegram import TelegramError
+from .telegram import MAX_CAPTION_LENGTH, TelegramError
 
 log = logging.getLogger("gameclub")
 
@@ -42,8 +42,15 @@ def pending_games(games: list[dict], known: dict) -> list[dict]:
     return [g for g in games if str(g["id"]) not in known]
 
 
-def text_hash(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+def text_hash(text: str, cover: str | None) -> str:
+    # برای پست‌های متنی همان هش قبلی (فقط متن) حفظ می‌شود تا ویرایش ناخواسته پیش نیاید
+    key = text if not cover else f"{cover}\n{text}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def _cover(game: dict) -> str | None:
+    cover = str(game.get("cover_url") or "").strip()
+    return cover if cover.startswith("https://") else None
 
 
 def _render(game: dict, settings: Settings, dest: Destination) -> str:
@@ -73,15 +80,28 @@ def _apply_edits(dest, games, settings, sender, state: State, now: datetime) -> 
         game = by_id.get(game_id)
         if game is None:
             continue
+        kind = entry.get("kind", "text")
+        cover = _cover(game) if kind == "photo" else None
+        if kind == "photo" and cover is None:
+            continue  # کاور از سایت حذف شده؛ عکس پست قبلی را نمی‌توانیم بدون عکس نگه داریم
         try:
             text = _render(game, settings, dest)
         except ValueError:
             continue
-        new_hash = text_hash(text)
+        if kind == "photo" and len(text) > MAX_CAPTION_LENGTH:
+            continue
+        new_hash = text_hash(text, cover)
         if new_hash == entry["hash"]:
             continue
         try:
-            sender.edit_text(dest.chat_id, entry["message_id"], text)
+            if kind == "photo":
+                if not hasattr(sender, "edit_media"):
+                    continue
+                sender.edit_media(dest.chat_id, entry["message_id"], cover, text)
+            else:
+                if not hasattr(sender, "edit_text"):
+                    continue
+                sender.edit_text(dest.chat_id, entry["message_id"], text)
         except SEND_ERRORS as exc:
             log.error("[%s] ویرایش «%s» ناموفق بود: %s", dest.name, entry.get("title", game_id), exc)
             counts["edit_failed"] += 1
@@ -92,6 +112,18 @@ def _apply_edits(dest, games, settings, sender, state: State, now: datetime) -> 
         counts["edited"] += 1
         log.info("[%s] پست ویرایش شد: %s", dest.name, entry.get("title", game_id))
     return counts
+
+
+def _send(dest, sender, game, text: str) -> tuple[object, str]:
+    """ارسال پست؛ اگر کاور و امکان عکس باشد، با عکس فرستاده می‌شود. برمی‌گرداند (پاسخ، نوع پست)."""
+    cover = _cover(game)
+    if cover and hasattr(sender, "send_photo") and len(text) <= MAX_CAPTION_LENGTH:
+        try:
+            return sender.send_photo(dest.chat_id, cover, text), "photo"
+        except TelegramError as exc:
+            # اگر تلگرام عکس را نگرفت (مثلاً آدرس کاور قابل دانلود نیست)، پست متنی بفرست تا بازی گیر نکند
+            log.warning("[%s] ارسال با کاور ناموفق بود (%s)؛ به‌صورت متنی ارسال می‌شود.", dest.name, exc)
+    return sender.send_text(dest.chat_id, text), "text"
 
 
 def publish_destination(
@@ -117,7 +149,7 @@ def publish_destination(
         log.info("[%s] اولین اجرا: %d بازی موجود ثبت شد و پستی ارسال نشد.", dest.name, len(pending))
         return result
 
-    if not dry_run and sender is not None and hasattr(sender, "edit_text") and dest.max_edits_per_run > 0:
+    if not dry_run and sender is not None and dest.max_edits_per_run > 0:
         result.update(_apply_edits(dest, games, settings, sender, state, now))
 
     for game in pending[: dest.max_per_run]:
@@ -138,26 +170,28 @@ def publish_destination(
             continue
 
         if dry_run:
-            print(f"\n{'=' * 60}\n[{dest.name}]\n{text}\n{'=' * 60}")
+            cover_note = f" (با کاور: {_cover(game)})" if _cover(game) else ""
+            print(f"\n{'=' * 60}\n[{dest.name}]{cover_note}\n{text}\n{'=' * 60}")
             result["posted"] += 1
             continue
 
         try:
-            response = sender.send_text(dest.chat_id, text)
+            response, kind = _send(dest, sender, game, text)
         except SEND_ERRORS as exc:
             log.error("[%s] ارسال «%s» ناموفق بود: %s", dest.name, title, exc)
             result["failed"] += 1
             continue
 
         # ثبت بلافاصله بعد از ارسال موفق، تا با قطع اجرا پست تکراری نشود
-        entry = {"status": "posted", "title": title, "at": now.isoformat(), "hash": text_hash(text)}
+        cover = _cover(game) if kind == "photo" else None
+        entry = {"status": "posted", "title": title, "at": now.isoformat(), "kind": kind, "hash": text_hash(text, cover)}
         message_id = _message_id(response)
         if message_id is not None:
             entry["message_id"] = message_id
         state.games[game_id] = entry
         save_state(dest.state_file, state)
         result["posted"] += 1
-        log.info("[%s] پست شد: %s", dest.name, title)
+        log.info("[%s] پست شد: %s (%s)", dest.name, title, "با کاور" if kind == "photo" else "متنی")
 
     if not dry_run and not state.initialized:
         state.initialized = True

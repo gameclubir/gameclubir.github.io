@@ -21,6 +21,7 @@ from .config import TelegramSettings
 log = logging.getLogger("gameclub.telegram")
 
 MAX_TEXT_LENGTH = 4096
+MAX_CAPTION_LENGTH = 1024  # حد کپشن عکس در Bot API
 NOT_MODIFIED = "message is not modified"
 
 
@@ -29,8 +30,9 @@ class TelegramError(RuntimeError):
 
 
 class TelegramClient:
-    # publisher فقط در صورت وجود این ویژگی پیام‌ها را ویرایش می‌کند
+    # publisher فقط در صورت وجود این ویژگی‌ها از آن‌ها استفاده می‌کند
     supports_edit = True
+    supports_photo = True
 
     def __init__(
         self,
@@ -55,8 +57,19 @@ class TelegramClient:
     def edit_text(self, chat_id: str, message_id: int, text: str) -> dict:
         return self._call("editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text})
 
+    def send_photo(self, chat_id: str, photo_url: str, caption: str) -> dict:
+        if len(caption) > MAX_CAPTION_LENGTH:
+            raise TelegramError(f"کپشن عکس از {MAX_CAPTION_LENGTH} کاراکتر بیشتر است")
+        return self._call("sendPhoto", {"chat_id": chat_id, "photo": photo_url, "caption": caption})
+
+    def edit_media(self, chat_id: str, message_id: int, photo_url: str, caption: str) -> dict:
+        if len(caption) > MAX_CAPTION_LENGTH:
+            raise TelegramError(f"کپشن عکس از {MAX_CAPTION_LENGTH} کاراکتر بیشتر است")
+        media = {"type": "photo", "media": photo_url, "caption": caption}
+        return self._call("editMessageMedia", {"chat_id": chat_id, "message_id": message_id, "media": media})
+
     def _call(self, method: str, payload: dict) -> dict:
-        if len(payload.get("text", "")) > MAX_TEXT_LENGTH:
+        if len(payload.get("text", "")) > MAX_TEXT_LENGTH:  # کپشن‌ها جداگانه بررسی می‌شوند
             raise TelegramError(f"متن پیام از {MAX_TEXT_LENGTH} کاراکتر بیشتر است")
         url = f"{self._settings.api_base_url}/bot{self._token}/{method}"
         attempts = max(1, self._settings.max_retries)
@@ -77,7 +90,7 @@ class TelegramClient:
                     last_error = f"HTTP {resp.status_code}"
                 elif resp.status_code >= 400:
                     desc = _description(resp)
-                    if method == "editMessageText" and NOT_MODIFIED in desc.lower():
+                    if method in ("editMessageText", "editMessageMedia") and NOT_MODIFIED in desc.lower():
                         # متن تغییری نکرده است؛ برای ما یعنی ویرایش انجام شده است
                         return {"ok": True, "result": {"unchanged": True}}
                     raise TelegramError(f"HTTP {resp.status_code}: {self._redact(desc)}")

@@ -451,5 +451,131 @@ class TelegramEditTests(unittest.TestCase):
         client.edit_text("@test_channel", 5, "same text")  # نباید خطا بدهد
         self.assertEqual(len(session.calls), 1)
 
+class PhotoTelegramTests(unittest.TestCase):
+    def test_send_photo_payload_and_caption_limit(self):
+        session = FakeSession([FakeResponse(200, {"ok": True, "result": {"message_id": 9}})])
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
+        client.send_photo("@test_channel", "https://cdn.example/cover.jpg", "متن")
+        self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/sendPhoto")
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "photo": "https://cdn.example/cover.jpg", "caption": "متن"})
+        with self.assertRaises(TelegramError):
+            client.send_photo("@test_channel", "https://cdn.example/cover.jpg", "ا" * 1025)
+
+    def test_edit_media_payload_and_not_modified_is_success(self):
+        body = {"ok": False, "error_code": 400, "description": "Bad Request: message is not modified"}
+        session = FakeSession([FakeResponse(400, body)])
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
+        client.edit_media("@test_channel", 9, "https://cdn.example/cover.jpg", "متن")
+        self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/editMessageMedia")
+        self.assertEqual(
+            session.calls[0]["json"]["media"],
+            {"type": "photo", "media": "https://cdn.example/cover.jpg", "caption": "متن"},
+        )
+
+
+class PhotoSender(EditSender):
+    def __init__(self):
+        super().__init__()
+        self.photos: list[tuple[str, str, str]] = []
+        self.media_edits: list[tuple[str, int, str, str]] = []
+
+    def send_photo(self, chat_id, photo_url, caption):
+        self._next_id += 1
+        self.photos.append((chat_id, photo_url, caption))
+        return {"ok": True, "result": {"message_id": self._next_id}}
+
+    def edit_media(self, chat_id, message_id, photo_url, caption):
+        self.media_edits.append((chat_id, message_id, photo_url, caption))
+        return {"ok": True, "result": {}}
+
+
+class CoverFlowTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.settings = _settings(self.dir)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _dest(self):
+        return Destination(
+            name="تلگرام",
+            token_env="TELEGRAM_BOT_TOKEN",
+            enabled=True,
+            chat_id="@test_channel",
+            max_per_run=5,
+            baseline_on_first_run=True,
+            state_file=self.dir / "published-telegram.json",
+            template=self.settings.template,
+            make_sender=lambda token: PhotoSender(),
+            max_edits_per_run=10,
+        )
+
+    def _games_with_cover(self, n):
+        games = _games(n)
+        for g in games:
+            g["cover_url"] = "https://cdn.example/" + g["id"] + ".jpg"
+        return games
+
+    def test_new_game_with_cover_is_sent_as_photo(self):
+        dest = self._dest()
+        games = self._games_with_cover(2)
+        publish_destination(dest, games[:1], self.settings, PhotoSender(), NOW, dry_run=False)  # baseline
+        sender = PhotoSender()
+        publish_destination(dest, games, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(len(sender.photos), 1)
+        self.assertEqual(sender.photos[0][1], games[1]["cover_url"])
+        self.assertEqual(sender.sent, [])
+        entry = load_state(dest.state_file).games[str(games[1]["id"])]
+        self.assertEqual(entry["kind"], "photo")
+
+    def test_changed_title_edits_photo_caption_with_media(self):
+        dest = self._dest()
+        games = self._games_with_cover(2)
+        publish_destination(dest, games[:1], self.settings, PhotoSender(), NOW, dry_run=False)
+        publish_destination(dest, games, self.settings, PhotoSender(), NOW, dry_run=False)
+        changed = [dict(g) for g in games]
+        changed[1]["title"] = "عنوان جدید"
+        sender = PhotoSender()
+        publish_destination(dest, changed, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(len(sender.media_edits), 1)
+        chat, _, cover, caption = sender.media_edits[0]
+        self.assertEqual(cover, games[1]["cover_url"])
+        self.assertIn("عنوان جدید", caption)
+
+    def test_sender_without_photo_support_sends_text(self):
+        dest = self._dest()
+        games = self._games_with_cover(2)
+        publish_destination(dest, games[:1], self.settings, EditSender(), NOW, dry_run=False)
+        sender = EditSender()
+        publish_destination(dest, games, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(len(sender.sent), 1)
+
+    def test_photo_failure_falls_back_to_text_post(self):
+        class BrokenPhotoSender(EditSender):
+            def send_photo(self, chat_id, photo_url, caption):
+                raise TelegramError("HTTP 400: wrong HTTP URL specified")
+
+        dest = self._dest()
+        games = self._games_with_cover(2)
+        publish_destination(dest, games[:1], self.settings, PhotoSender(), NOW, dry_run=False)
+        sender = BrokenPhotoSender()
+        result = publish_destination(dest, games, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(result["posted"], 1)
+        self.assertEqual(len(sender.sent), 1)
+        self.assertEqual(load_state(dest.state_file).games[str(games[1]["id"])]["kind"], "text")
+
+    def test_long_caption_falls_back_to_text_post(self):
+        dest = self._dest()
+        games = self._games_with_cover(2)
+        games[1]["title"] = "ا" * 1100  # description کوتاه می‌شود؛ عنوان طولانی کپشن را از 1024 رد می‌کند
+        publish_destination(dest, games[:1], self.settings, PhotoSender(), NOW, dry_run=False)
+        sender = PhotoSender()
+        publish_destination(dest, games, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(sender.photos, [])
+        self.assertEqual(len(sender.sent), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
