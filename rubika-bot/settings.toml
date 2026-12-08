@@ -84,7 +84,7 @@ max_per_run = 10
 # اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند
 baseline_on_first_run = true
 # حداکثر تعداد ویرایش پست‌هایی که متنشان در سایت تغییر کرده، در هر اجرا
-max_edits_per_run = 10
+max_edits_per_run = 20
 # مستندات: https://core.telegram.org/bots/api (ساختار URL و sendMessage بررسی شده است)
 api_base_url = "https://api.telegram.org"
 timeout_seconds = 20
