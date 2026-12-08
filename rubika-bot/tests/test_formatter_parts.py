@@ -39,6 +39,22 @@ class FormatterPartsTests(unittest.TestCase):
         self.assertNotIn("dl.example", text)
         self.assertTrue(text.endswith("📢 کانال ما: @GameClub_PC_PS"))
 
+    def test_telegram_has_no_second_link_when_count_line_is_linked(self):
+        game = self.game_with_parts([{"label": "پارت 1", "url": "https://dl.example/p1"}])
+        text = build_post(game, PAGE, self.settings.telegram_template, 4096, 500, html_mode=True)
+        self.assertNotIn("View details", text)
+        self.assertEqual(text.count(PAGE), 1)
+
+    def test_telegram_keeps_link_block_when_no_parts(self):
+        text = build_post(GAME, PAGE, self.settings.telegram_template, 4096, 500, html_mode=True)
+        self.assertIn("View details", text)
+        self.assertIn(PAGE, text)
+
+    def test_rubika_keeps_link_block_with_parts(self):
+        game = self.game_with_parts([{"label": "پارت 1", "url": "https://dl.example/p1"}])
+        text = build_post(game, PAGE, self.settings.template, 3500, 500)
+        self.assertIn(PAGE, text)
+
     def test_invalid_part_urls_are_not_counted(self):
         game = self.game_with_parts([
             {"label": "", "url": "javascript:alert(1)"},
