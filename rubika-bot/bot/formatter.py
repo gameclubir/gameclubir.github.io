@@ -25,7 +25,7 @@ def build_post(
     lines: list[str] = [template.title.format(title=title)]
 
     description = _clean(game.get("description"))
-    if description:
+    if description and template.description_heading:
         lines += ["", template.description_heading, _truncate(description, max_description_chars)]
 
     requirements = _requirement_rows(game.get("min_specs"), template.requirement_labels)

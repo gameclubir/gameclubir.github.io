@@ -2,8 +2,8 @@ name: GameClub Rubika auto publish
 
 on:
   schedule:
-    # هر ۶ ساعت (UTC). دقیقه‌ی ۱۷ تا از ساعت‌های شلوغ دور باشد.
-    - cron: "17 */6 * * *"
+    # هر ۳۰ دقیقه (UTC). GitHub ممکن است اجرا را چند دقیقه عقب بیندازد.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
       - name: Run bot
         env:
           RUBIKA_BOT_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           FORCE_FLAG: ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
         run: python rubika-bot/main.py $FORCE_FLAG
 
@@ -47,5 +48,7 @@ jobs:
             echo "وضعیت تغییری نکرده است."
           else
             git commit -m "chore(rubika-bot): update published state"
-            git push
+            # اگر اجرای دیگری (یا ویرایش دستی) وسط کار push کرده باشد، اول با آخرین تغییرات rebase می‌کنیم
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

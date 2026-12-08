@@ -72,13 +72,28 @@ class RubikaSettings:
 
 
 @dataclass(frozen=True)
+class TelegramSettings:
+    enabled: bool
+    chat_id: str
+    max_per_run: int
+    baseline_on_first_run: bool
+    api_base_url: str
+    timeout_seconds: int
+    max_retries: int
+    max_edits_per_run: int
+
+
+@dataclass(frozen=True)
 class Settings:
     site: SiteSettings
     source: SourceSettings
     post: PostSettings
     template: TemplateSettings
     rubika: RubikaSettings
+    telegram: TelegramSettings
+    telegram_template: TemplateSettings
     state_file: Path
+    telegram_state_file: Path
     last_run_file: Path
 
 
@@ -108,6 +123,19 @@ def _get(section: dict, key: str, where: str):
     return section[key]
 
 
+def _load_template(section: dict, where: str) -> TemplateSettings:
+    return TemplateSettings(
+        title=str(_get(section, "title", where)),
+        description_heading=str(_get(section, "description_heading", where)),
+        requirements_heading=str(_get(section, "requirements_heading", where)),
+        download_heading=str(_get(section, "download_heading", where)),
+        link_heading=str(_get(section, "link_heading", where)),
+        footer=str(_get(section, "footer", where)).strip(),
+        requirement_labels=dict(_get(section, "requirement_labels", where)),
+        download_labels=dict(_get(section, "download_labels", where)),
+    )
+
+
 def load_settings(path: Path = DEFAULT_SETTINGS) -> Settings:
     try:
         with path.open("rb") as fh:
@@ -120,6 +148,7 @@ def load_settings(path: Path = DEFAULT_SETTINGS) -> Settings:
     post = _section(data, "post")
     template = _section(data, "template")
     rubika = _section(data, "rubika")
+    telegram = _section(data, "telegram")
     paths = _section(data, "paths")
 
     supabase_url, anon_key = read_site_config_js(
@@ -151,22 +180,25 @@ def load_settings(path: Path = DEFAULT_SETTINGS) -> Settings:
             check_interval_hours=float(_get(post, "check_interval_hours", "post")),
             max_chars=int(_get(post, "max_chars", "post")),
         ),
-        template=TemplateSettings(
-            title=str(_get(template, "title", "template")),
-            description_heading=str(_get(template, "description_heading", "template")),
-            requirements_heading=str(_get(template, "requirements_heading", "template")),
-            download_heading=str(_get(template, "download_heading", "template")),
-            link_heading=str(_get(template, "link_heading", "template")),
-            footer=str(_get(template, "footer", "template")).strip(),
-            requirement_labels=dict(_get(template, "requirement_labels", "template")),
-            download_labels=dict(_get(template, "download_labels", "template")),
-        ),
+        template=_load_template(template, "template"),
         rubika=RubikaSettings(
             api_base_url=str(_get(rubika, "api_base_url", "rubika")).rstrip("/"),
             send_method=str(_get(rubika, "send_method", "rubika")),
             timeout_seconds=int(_get(rubika, "timeout_seconds", "rubika")),
             max_retries=int(_get(rubika, "max_retries", "rubika")),
         ),
+        telegram_template=_load_template(_section(telegram, "template"), "telegram.template"),
+        telegram=TelegramSettings(
+            enabled=bool(_get(telegram, "enabled", "telegram")),
+            chat_id=str(_get(telegram, "chat_id", "telegram")).strip(),
+            max_per_run=int(_get(telegram, "max_per_run", "telegram")),
+            baseline_on_first_run=bool(_get(telegram, "baseline_on_first_run", "telegram")),
+            api_base_url=str(_get(telegram, "api_base_url", "telegram")).rstrip("/"),
+            timeout_seconds=int(_get(telegram, "timeout_seconds", "telegram")),
+            max_retries=int(_get(telegram, "max_retries", "telegram")),
+            max_edits_per_run=int(_get(telegram, "max_edits_per_run", "telegram")),
+        ),
         state_file=ROOT_DIR / str(_get(paths, "state_file", "paths")),
+        telegram_state_file=ROOT_DIR / str(_get(paths, "telegram_state_file", "paths")),
         last_run_file=ROOT_DIR / str(_get(paths, "last_run_file", "paths")),
     )

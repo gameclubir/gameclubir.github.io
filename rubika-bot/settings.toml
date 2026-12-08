@@ -28,20 +28,21 @@ request_timeout_seconds = 20
 [post]
 # false یعنی فقط بررسی و بدون ارسال
 enabled = true
-# شناسه‌ی چت کانال روبیکا (در صورت نیاز از پشتیبانی/مستندات روبیکا تأیید کنید)
+# [post] مربوط به روبیکاست. شناسه‌ی چت کانال روبیکا (در صورت نیاز از پشتیبانی/مستندات روبیکا تأیید کنید)
 chat_id = "@GameClub_PC_PS"
 # حداکثر تعداد پست در هر اجرا
 max_per_run = 2
 # اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند (جلوگیری از ارسال انبوه)
 baseline_on_first_run = true
-# کمترین فاصله‌ی بین دو اجرای واقعی (ساعت). باید کمتر از فاصله‌ی cron در workflow باشد.
-check_interval_hours = 5
+# کمترین فاصله‌ی بین دو اجرای واقعی (ساعت). باید کمتر از فاصله‌ی cron در workflow باشد (۰.۴ = ۲۴ دقیقه، cron = هر ۳۰ دقیقه).
+check_interval_hours = 0.4
 # سقف طول متن پست (کاراکتر)
 max_chars = 3500
 
 [template]
 title = "🎮 {title}"
-description_heading = "📝 توضیحات:"
+# خالی بماند تا بخش توضیحات در پست نمایش داده نشود
+description_heading = ""
 requirements_heading = "💻 حداقل سیستم مورد نیاز:"
 download_heading = "📦 اطلاعات دانلود:"
 link_heading = "🔗 مشاهده مشخصات و دانلود بازی:"
@@ -69,6 +70,47 @@ send_method = "sendMessage"
 timeout_seconds = 20
 max_retries = 3
 
+[telegram]
+# ---- کانال تلگرام ----
+# تا وقتی شناسه‌ی کانال را ننوشته‌اید و enabled را true نکرده‌اید، تلگرام اجرا نمی‌شود.
+# توکن ربات تلگرام فقط در GitHub Secrets با نام TELEGRAM_BOT_TOKEN است.
+enabled = true
+# یوزرنیم کانال تلگرام. ربات باید در کانال ادمین با دسترسی ارسال پیام باشد. ربات باید در کانال ادمین با دسترسی ارسال پیام باشد.
+chat_id = "@GameClub_PC_PS"
+# حداکثر تعداد پست در هر اجرا
+max_per_run = 2
+# اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند
+baseline_on_first_run = true
+# حداکثر تعداد ویرایش پست‌هایی که متنشان در سایت تغییر کرده، در هر اجرا
+max_edits_per_run = 10
+# مستندات: https://core.telegram.org/bots/api (ساختار URL و sendMessage بررسی شده است)
+api_base_url = "https://api.telegram.org"
+timeout_seconds = 20
+max_retries = 3
+
+# قالب پست تلگرام (به انگلیسی). متن‌های ثابت این بخش‌اند؛
+# عنوان و توضیحات هر بازی همان متنی است که در سایت/جدول ثبت شده است.
+[telegram.template]
+title = "🎮 {title}"
+# empty = do not show the description section in the post
+description_heading = ""
+requirements_heading = "💻 Minimum System Requirements:"
+download_heading = "📦 Download Info:"
+link_heading = "🔗 View details & download:"
+footer = ""
+
+[telegram.template.requirement_labels]
+os = "OS:"
+cpu = "CPU:"
+ram_gb = "RAM:"
+gpu = "GPU:"
+storage_gb = "Storage:"
+
+[telegram.template.download_labels]
+download_size = "Size:"
+download_password = "Password:"
+
 [paths]
 state_file = "data/published.json"
+telegram_state_file = "data/published-telegram.json"
 last_run_file = "data/last_run.json"
