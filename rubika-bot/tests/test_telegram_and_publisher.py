@@ -81,7 +81,7 @@ class TelegramClientTests(unittest.TestCase):
         data = client.send_text("@test_channel", "سلام")
         self.assertEqual(data["result"]["message_id"], 7)
         self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/sendMessage")
-        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "text": "سلام"})
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "text": "سلام", "parse_mode": "HTML"})
 
     def test_flood_limit_waits_for_retry_after_then_succeeds(self):
         body = {"ok": False, "error_code": 429, "description": "Too Many Requests", "parameters": {"retry_after": 7}}
@@ -442,7 +442,7 @@ class TelegramEditTests(unittest.TestCase):
         client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
         client.edit_text("@test_channel", 5, "new text")
         self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/editMessageText")
-        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "message_id": 5, "text": "new text"})
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "message_id": 5, "text": "new text", "parse_mode": "HTML"})
 
     def test_not_modified_counts_as_success(self):
         body = {"ok": False, "error_code": 400, "description": "Bad Request: message is not modified"}
@@ -457,7 +457,7 @@ class PhotoTelegramTests(unittest.TestCase):
         client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
         client.send_photo("@test_channel", "https://cdn.example/cover.jpg", "متن")
         self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/sendPhoto")
-        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "photo": "https://cdn.example/cover.jpg", "caption": "متن"})
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "photo": "https://cdn.example/cover.jpg", "caption": "متن", "parse_mode": "HTML"})
         with self.assertRaises(TelegramError):
             client.send_photo("@test_channel", "https://cdn.example/cover.jpg", "ا" * 1025)
 
@@ -469,7 +469,7 @@ class PhotoTelegramTests(unittest.TestCase):
         self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/editMessageMedia")
         self.assertEqual(
             session.calls[0]["json"]["media"],
-            {"type": "photo", "media": "https://cdn.example/cover.jpg", "caption": "متن"},
+            {"type": "photo", "media": "https://cdn.example/cover.jpg", "caption": "متن", "parse_mode": "HTML"},
         )
 
 
