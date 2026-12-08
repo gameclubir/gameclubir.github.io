@@ -599,5 +599,137 @@ class CoverFlowTests(unittest.TestCase):
         self.assertEqual(len(sender.sent), 1)
 
 
+class DeletingPhotoSender(PhotoSender):
+    def __init__(self, fail_photo=False, fail_delete=False):
+        super().__init__()
+        self._next_id = 500  # شماره‌ی پیام‌ها با پست‌های متنی قبلی (از ۱۰۰) تداخل نداشته باشد
+        self.deleted: list[int] = []
+        self._fail_photo = fail_photo
+        self._fail_delete = fail_delete
+
+    def send_photo(self, chat_id, photo_url, caption):
+        if self._fail_photo:
+            raise TelegramError("failed to get HTTP URL content")
+        return super().send_photo(chat_id, photo_url, caption)
+
+    def delete_message(self, chat_id, message_id):
+        if self._fail_delete:
+            raise TelegramError("message can't be deleted")
+        self.deleted.append(message_id)
+        return {"ok": True, "result": True}
+
+
+class CoverUpgradeTests(unittest.TestCase):
+    """پست متنی که بعداً کاور پیدا می‌کند باید با عکس دوباره فرستاده شود و پست متنی قبلی حذف شود."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.settings = _settings(self.dir)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _dest(self):
+        return Destination(
+            name="تلگرام",
+            token_env="TELEGRAM_BOT_TOKEN",
+            enabled=True,
+            chat_id="@test_channel",
+            max_per_run=5,
+            baseline_on_first_run=True,
+            state_file=self.dir / "published-telegram.json",
+            template=self.settings.template,
+            make_sender=lambda token: EditSender(),
+            max_edits_per_run=10,
+        )
+
+    def _setup_text_post(self):
+        """بازی دوم بدون کاور به‌صورت متنی منتشر می‌شود. برمی‌گرداند (dest, games)."""
+        dest = self._dest()
+        games = _games(2)
+        publish_destination(dest, games[:1], self.settings, EditSender(), NOW, dry_run=False)  # baseline
+        publish_destination(dest, games, self.settings, EditSender(), NOW, dry_run=False)
+        return dest, games
+
+    @staticmethod
+    def _with_cover(games, index):
+        out = [dict(g) for g in games]
+        out[index]["cover_url"] = "https://cdn.example/cover.webp"
+        return out
+
+    def test_text_post_is_replaced_by_photo_when_cover_appears(self):
+        dest, games = self._setup_text_post()
+        old_id = load_state(dest.state_file).games[str(games[1]["id"])]["message_id"]
+        sender = DeletingPhotoSender()
+        result = publish_destination(dest, self._with_cover(games, 1), self.settings, sender, NOW, dry_run=False)
+
+        self.assertEqual(len(sender.photos), 1)
+        self.assertEqual(sender.deleted, [old_id])
+        self.assertEqual(sender.edits, [])
+        self.assertEqual(result["edited"], 1)
+        entry = load_state(dest.state_file).games[str(games[1]["id"])]
+        self.assertEqual(entry["kind"], "photo")
+        self.assertNotEqual(entry["message_id"], old_id)
+
+    def test_upgraded_post_is_stable_on_next_run(self):
+        dest, games = self._setup_text_post()
+        with_cover = self._with_cover(games, 1)
+        publish_destination(dest, with_cover, self.settings, DeletingPhotoSender(), NOW, dry_run=False)
+        sender = DeletingPhotoSender()
+        publish_destination(dest, with_cover, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(sender.photos, [])
+        self.assertEqual(sender.deleted, [])
+
+    def test_failed_photo_keeps_old_text_post_and_retries_later(self):
+        dest, games = self._setup_text_post()
+        old_state = load_state(dest.state_file).games[str(games[1]["id"])].copy()
+        sender = DeletingPhotoSender(fail_photo=True)
+        result = publish_destination(dest, self._with_cover(games, 1), self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(result["edit_failed"], 1)
+        self.assertEqual(sender.deleted, [])
+        self.assertEqual(load_state(dest.state_file).games[str(games[1]["id"])], old_state)
+
+        retry = DeletingPhotoSender()
+        publish_destination(dest, self._with_cover(games, 1), self.settings, retry, NOW, dry_run=False)
+        self.assertEqual(len(retry.photos), 1)
+        self.assertEqual(len(retry.deleted), 1)
+
+    def test_failed_delete_keeps_new_photo_recorded_so_no_duplicate_post(self):
+        dest, games = self._setup_text_post()
+        with_cover = self._with_cover(games, 1)
+        sender = DeletingPhotoSender(fail_delete=True)
+        publish_destination(dest, with_cover, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(len(sender.photos), 1)
+        retry = DeletingPhotoSender()
+        publish_destination(dest, with_cover, self.settings, retry, NOW, dry_run=False)
+        self.assertEqual(retry.photos, [])
+
+    def test_text_post_without_cover_is_still_text_edited(self):
+        dest, games = self._setup_text_post()
+        changed = _changed(games, 1, "بازی تغییر یافته")
+        sender = DeletingPhotoSender()
+        publish_destination(dest, changed, self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(sender.photos, [])
+        self.assertEqual(sender.deleted, [])
+        self.assertEqual(len(sender.edits), 1)
+
+    def test_sender_without_delete_support_is_not_upgraded(self):
+        dest, games = self._setup_text_post()
+        sender = PhotoSender()  # عکس دارد ولی حذف پیام ندارد؛ مثل مسیر قبلی، پست متنی نباید تغییر کند
+        publish_destination(dest, self._with_cover(games, 1), self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(sender.photos, [])
+        self.assertEqual(load_state(dest.state_file).games[str(games[1]["id"])]["kind"], "text")
+
+
+class DeleteMessageClientTests(unittest.TestCase):
+    def test_delete_message_calls_delete_method_with_ids(self):
+        session = FakeSession([FakeResponse(200, {"ok": True, "result": True})])
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda _: None)
+        client.delete_message("@test_channel", 42)
+        self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/deleteMessage")
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "message_id": 42})
+
+
 if __name__ == "__main__":
     unittest.main()

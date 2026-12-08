@@ -33,6 +33,7 @@ class TelegramClient:
     # publisher فقط در صورت وجود این ویژگی‌ها از آن‌ها استفاده می‌کند
     supports_edit = True
     supports_photo = True
+    supports_delete = True
 
     def __init__(
         self,
@@ -71,6 +72,9 @@ class TelegramClient:
             raise TelegramError(f"کپشن عکس از {MAX_CAPTION_LENGTH} کاراکتر بیشتر است")
         media = {"type": "photo", "media": photo_url, "caption": caption, "parse_mode": "HTML"}
         return self._call("editMessageMedia", {"chat_id": chat_id, "message_id": message_id, "media": media})
+
+    def delete_message(self, chat_id: str, message_id: int) -> dict:
+        return self._call("deleteMessage", {"chat_id": chat_id, "message_id": message_id})
 
     def _call(self, method: str, payload: dict) -> dict:
         if len(payload.get("text", "")) > MAX_TEXT_LENGTH:  # کپشن‌ها جداگانه بررسی می‌شوند
