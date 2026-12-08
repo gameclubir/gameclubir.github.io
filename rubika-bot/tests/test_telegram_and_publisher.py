@@ -1,0 +1,284 @@
+"""تست‌های آفلاین کلاینت تلگرام و منطق انتشار چندمقصدی. هیچ درخواست شبکه‌ای واقعی انجام نمی‌شود.
+
+اجرا: python -m unittest discover -s tests -v   (از پوشه‌ی rubika-bot)
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import requests  # noqa: E402
+
+from bot.config import (  # noqa: E402
+    Settings,
+    SiteSettings,
+    SourceSettings,
+    SupabaseSettings,
+    PostSettings,
+    RubikaSettings,
+    TelegramSettings,
+    TemplateSettings,
+)
+from bot.publisher import Destination, publish_destination  # noqa: E402
+from bot.state import load_state  # noqa: E402
+from bot.telegram import MAX_TEXT_LENGTH, TelegramClient, TelegramError  # noqa: E402
+
+FIXTURE_GAME = json.loads((ROOT / "tests" / "fixtures" / "sample_game.json").read_text(encoding="utf-8"))
+TOKEN = "123456:SECRET-TOKEN-VALUE"
+TG_SETTINGS = TelegramSettings(
+    enabled=True,
+    chat_id="@test_channel",
+    max_per_run=2,
+    baseline_on_first_run=True,
+    api_base_url="https://api.telegram.org",
+    timeout_seconds=5,
+    max_retries=3,
+)
+
+
+class FakeResponse:
+    def __init__(self, status_code: int, payload=None, text: str = ""):
+        self.status_code = status_code
+        self._payload = payload
+        self.text = text or (json.dumps(payload, ensure_ascii=False) if payload is not None else "")
+
+    def json(self):
+        if self._payload is None:
+            raise ValueError("no json")
+        return self._payload
+
+
+class FakeSession:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.calls: list[dict] = []
+
+    def post(self, url, json=None, timeout=None):
+        self.calls.append({"url": url, "json": json})
+        item = self._responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+class TelegramClientTests(unittest.TestCase):
+    def _client(self, responses):
+        session = FakeSession(responses)
+        sleeps: list[float] = []
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=sleeps.append)
+        return client, session, sleeps
+
+    def test_send_uses_bot_token_in_path_and_returns_result(self):
+        client, session, _ = self._client([FakeResponse(200, {"ok": True, "result": {"message_id": 7}})])
+        data = client.send_text("@test_channel", "سلام")
+        self.assertEqual(data["result"]["message_id"], 7)
+        self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/sendMessage")
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "text": "سلام"})
+
+    def test_flood_limit_waits_for_retry_after_then_succeeds(self):
+        body = {"ok": False, "error_code": 429, "description": "Too Many Requests", "parameters": {"retry_after": 7}}
+        client, session, sleeps = self._client([FakeResponse(429, body), FakeResponse(200, {"ok": True, "result": {}})])
+        client.send_text("@test_channel", "x")
+        self.assertEqual(sleeps, [7])
+        self.assertEqual(len(session.calls), 2)
+
+    def test_server_error_is_retried(self):
+        client, session, sleeps = self._client([FakeResponse(502), FakeResponse(200, {"ok": True, "result": {}})])
+        client.send_text("@test_channel", "x")
+        self.assertEqual(len(session.calls), 2)
+        self.assertEqual(sleeps, [2])
+
+    def test_bad_request_is_not_retried_and_token_is_hidden(self):
+        body = {"ok": False, "error_code": 400, "description": f"Bad Request: chat not found {TOKEN}"}
+        client, session, sleeps = self._client([FakeResponse(400, body)])
+        with self.assertRaises(TelegramError) as ctx:
+            client.send_text("@missing", "x")
+        self.assertEqual(len(session.calls), 1)
+        self.assertEqual(sleeps, [])
+        self.assertNotIn(TOKEN, str(ctx.exception))
+        self.assertIn("chat not found", str(ctx.exception))
+
+    def test_ok_false_in_200_body_is_failure(self):
+        client, _, _ = self._client([FakeResponse(200, {"ok": False, "description": "nope"})])
+        with self.assertRaises(TelegramError):
+            client.send_text("@test_channel", "x")
+
+    def test_network_error_exhausts_retries_without_leaking_url(self):
+        import requests as rq
+
+        err = rq.ConnectionError(f"failed to reach https://api.telegram.org/bot{TOKEN}/sendMessage")
+        client, session, _ = self._client([err, err, err])
+        with self.assertRaises(TelegramError) as ctx:
+            client.send_text("@test_channel", "x")
+        self.assertEqual(len(session.calls), 3)
+        self.assertNotIn(TOKEN, str(ctx.exception))
+
+    def test_text_over_telegram_limit_is_refused_before_any_request(self):
+        client, session, _ = self._client([])
+        with self.assertRaises(TelegramError):
+            client.send_text("@test_channel", "ا" * (MAX_TEXT_LENGTH + 1))
+        self.assertEqual(session.calls, [])
+
+    def test_empty_token_is_refused(self):
+        with self.assertRaises(TelegramError):
+            TelegramClient("", TG_SETTINGS)
+
+
+def _settings(state_dir: Path) -> Settings:
+    supabase = SupabaseSettings(
+        url="https://example.supabase.co",
+        anon_key="anon",
+        table="games",
+        active_column="is_active",
+        request_timeout_seconds=5,
+    )
+    return Settings(
+        site=SiteSettings(public_base_url="https://gameclubir.github.io", game_page="game.html"),
+        source=SourceSettings(
+            supabase=supabase,
+            ignore_developers=["Sample Studio"],
+            required_fields=["title"],
+            max_description_chars=500,
+        ),
+        post=PostSettings(
+            enabled=True,
+            chat_id="rubika-chat",
+            max_per_run=2,
+            baseline_on_first_run=True,
+            check_interval_hours=5,
+            max_chars=3500,
+        ),
+        template=TemplateSettings(
+            title="🎮 {title}",
+            description_heading="📝 توضیحات:",
+            requirements_heading="💻 حداقل سیستم مورد نیاز:",
+            download_heading="📦 اطلاعات دانلود:",
+            link_heading="🔗 مشاهده مشخصات و دانلود بازی:",
+            footer="",
+            requirement_labels={"os": "سیستم‌عامل:"},
+            download_labels={"download_size": "حجم بازی:"},
+        ),
+        rubika=RubikaSettings(
+            api_base_url="https://botapi.rubika.ir/v3", send_method="sendMessage", timeout_seconds=5, max_retries=1
+        ),
+        telegram=TG_SETTINGS,
+        state_file=state_dir / "published.json",
+        telegram_state_file=state_dir / "published-telegram.json",
+        last_run_file=state_dir / "last_run.json",
+    )
+
+
+def _games(n: int) -> list[dict]:
+    out = []
+    for i in range(n):
+        game = dict(FIXTURE_GAME)
+        game["id"] = f"00000000-0000-0000-0000-00000000000{i}"
+        game["title"] = f"بازی {i}"
+        out.append(game)
+    return out
+
+
+class FakeSender:
+    def __init__(self, fail_on: set[str] | None = None):
+        self.sent: list[tuple[str, str]] = []
+        self._fail_on = fail_on or set()
+
+    def send_text(self, chat_id, text):
+        if any(title in text for title in self._fail_on):
+            raise TelegramError("simulated failure")
+        self.sent.append((chat_id, text))
+        return {"ok": True}
+
+
+NOW = datetime(2026, 12, 8, tzinfo=timezone.utc)
+
+
+class PublisherTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.settings = _settings(self.dir)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _dest(self, name="تلگرام", state="published-telegram.json", baseline=True, max_per_run=2):
+        return Destination(
+            name=name,
+            token_env="TELEGRAM_BOT_TOKEN",
+            enabled=True,
+            chat_id="@test_channel",
+            max_per_run=max_per_run,
+            baseline_on_first_run=baseline,
+            state_file=self.dir / state,
+            make_sender=lambda token: FakeSender(),
+        )
+
+    def test_first_run_baselines_existing_games_and_sends_nothing(self):
+        sender = FakeSender()
+        dest = self._dest()
+        result = publish_destination(dest, _games(3), self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(result["baselined"], 3)
+        self.assertEqual(sender.sent, [])
+        self.assertTrue(load_state(dest.state_file).initialized)
+
+    def test_after_baseline_only_new_games_are_posted_respecting_max_per_run(self):
+        dest = self._dest()
+        publish_destination(dest, _games(1), self.settings, FakeSender(), NOW, dry_run=False)  # baseline
+
+        sender = FakeSender()
+        result = publish_destination(dest, _games(4), self.settings, sender, NOW, dry_run=False)
+        self.assertEqual(result["new"], 3)
+        self.assertEqual(result["posted"], 2)
+        self.assertEqual(len(sender.sent), 2)
+        self.assertTrue(all(chat == "@test_channel" for chat, _ in sender.sent))
+
+        # اجرای بعدی بازی‌های باقی‌مانده را می‌فرستد و تکراری نمی‌فرستد
+        sender2 = FakeSender()
+        publish_destination(dest, _games(4), self.settings, sender2, NOW, dry_run=False)
+        self.assertEqual(len(sender2.sent), 1)
+
+    def test_failed_send_is_not_marked_posted_so_it_retries_later(self):
+        dest = self._dest()
+        publish_destination(dest, _games(1), self.settings, FakeSender(), NOW, dry_run=False)  # baseline
+
+        result = publish_destination(dest, _games(2), self.settings, FakeSender(fail_on={"بازی 1"}), NOW, dry_run=False)
+        self.assertEqual(result["failed"], 1)
+        state = load_state(dest.state_file)
+        self.assertNotIn("00000000-0000-0000-0000-000000000001", state.games)
+
+        retry = FakeSender()
+        publish_destination(dest, _games(2), self.settings, retry, NOW, dry_run=False)
+        self.assertEqual(len(retry.sent), 1)
+        self.assertIn("بازی 1", retry.sent[0][1])
+
+    def test_dry_run_writes_no_state_and_sends_nothing(self):
+        dest = self._dest()
+        sender = FakeSender()
+        publish_destination(dest, _games(2), self.settings, sender, NOW, dry_run=True)
+        self.assertEqual(sender.sent, [])
+        self.assertFalse(dest.state_file.exists())
+
+    def test_each_destination_keeps_its_own_state(self):
+        rubika_dest = self._dest(name="روبیکا", state="published.json")
+        telegram_dest = self._dest(name="تلگرام", state="published-telegram.json")
+
+        publish_destination(rubika_dest, _games(1), self.settings, FakeSender(), NOW, dry_run=False)
+        publish_destination(telegram_dest, _games(2), self.settings, FakeSender(), NOW, dry_run=False)
+        publish_destination(rubika_dest, _games(3), self.settings, FakeSender(), NOW, dry_run=False)
+
+        rubika_state = load_state(rubika_dest.state_file)
+        telegram_state = load_state(telegram_dest.state_file)
+        self.assertEqual(len(rubika_state.games), 3)
+        self.assertEqual(len(telegram_state.games), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

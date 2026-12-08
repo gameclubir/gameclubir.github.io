@@ -28,7 +28,7 @@ request_timeout_seconds = 20
 [post]
 # false یعنی فقط بررسی و بدون ارسال
 enabled = true
-# شناسه‌ی چت کانال روبیکا (در صورت نیاز از پشتیبانی/مستندات روبیکا تأیید کنید)
+# [post] مربوط به روبیکاست. شناسه‌ی چت کانال روبیکا (در صورت نیاز از پشتیبانی/مستندات روبیکا تأیید کنید)
 chat_id = "@GameClub_PC_PS"
 # حداکثر تعداد پست در هر اجرا
 max_per_run = 2
@@ -69,6 +69,23 @@ send_method = "sendMessage"
 timeout_seconds = 20
 max_retries = 3
 
+[telegram]
+# ---- کانال تلگرام ----
+# تا وقتی شناسه‌ی کانال را ننوشته‌اید و enabled را true نکرده‌اید، تلگرام اجرا نمی‌شود.
+# توکن ربات تلگرام فقط در GitHub Secrets با نام TELEGRAM_BOT_TOKEN است.
+enabled = false
+# یوزرنیم کانال تلگرام، مثلاً "@GameClubPC". ربات باید در کانال ادمین با دسترسی ارسال پیام باشد.
+chat_id = ""
+# حداکثر تعداد پست در هر اجرا
+max_per_run = 2
+# اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند
+baseline_on_first_run = true
+# مستندات: https://core.telegram.org/bots/api (ساختار URL و sendMessage بررسی شده است)
+api_base_url = "https://api.telegram.org"
+timeout_seconds = 20
+max_retries = 3
+
 [paths]
 state_file = "data/published.json"
+telegram_state_file = "data/published-telegram.json"
 last_run_file = "data/last_run.json"
