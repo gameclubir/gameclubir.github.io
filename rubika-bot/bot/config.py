@@ -80,6 +80,7 @@ class TelegramSettings:
     api_base_url: str
     timeout_seconds: int
     max_retries: int
+    max_edits_per_run: int
 
 
 @dataclass(frozen=True)
@@ -195,6 +196,7 @@ def load_settings(path: Path = DEFAULT_SETTINGS) -> Settings:
             api_base_url=str(_get(telegram, "api_base_url", "telegram")).rstrip("/"),
             timeout_seconds=int(_get(telegram, "timeout_seconds", "telegram")),
             max_retries=int(_get(telegram, "max_retries", "telegram")),
+            max_edits_per_run=int(_get(telegram, "max_edits_per_run", "telegram")),
         ),
         state_file=ROOT_DIR / str(_get(paths, "state_file", "paths")),
         telegram_state_file=ROOT_DIR / str(_get(paths, "telegram_state_file", "paths")),

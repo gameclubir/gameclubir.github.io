@@ -2,8 +2,8 @@ name: GameClub Rubika auto publish
 
 on:
   schedule:
-    # هر ۶ ساعت (UTC). دقیقه‌ی ۱۷ تا از ساعت‌های شلوغ دور باشد.
-    - cron: "17 */6 * * *"
+    # هر ۳۰ دقیقه (UTC). GitHub ممکن است اجرا را چند دقیقه عقب بیندازد.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:

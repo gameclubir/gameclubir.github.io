@@ -40,6 +40,7 @@ TG_SETTINGS = TelegramSettings(
     api_base_url="https://api.telegram.org",
     timeout_seconds=5,
     max_retries=3,
+    max_edits_per_run=10,
 )
 
 
@@ -230,7 +231,7 @@ class PublisherTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def _dest(self, name="تلگرام", state="published-telegram.json", baseline=True, max_per_run=2):
+    def _dest(self, name="تلگرام", state="published-telegram.json", baseline=True, max_per_run=2, max_edits=10):
         return Destination(
             name=name,
             token_env="TELEGRAM_BOT_TOKEN",
@@ -241,6 +242,7 @@ class PublisherTests(unittest.TestCase):
             state_file=self.dir / state,
             template=self.settings.template,
             make_sender=lambda token: FakeSender(),
+            max_edits_per_run=max_edits,
         )
 
     def test_first_run_baselines_existing_games_and_sends_nothing(self):
@@ -301,6 +303,153 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(len(rubika_state.games), 3)
         self.assertEqual(len(telegram_state.games), 2)
 
+
+class EditSender:
+    """فرستنده‌ی ساختگی با قابلیت ویرایش؛ message_id پیام‌ها را برمی‌گرداند."""
+
+    def __init__(self, fail_edit=False):
+        self.sent: list[tuple[str, str]] = []
+        self.edits: list[tuple[str, int, str]] = []
+        self._next_id = 100
+        self._fail_edit = fail_edit
+
+    def send_text(self, chat_id, text):
+        self._next_id += 1
+        self.sent.append((chat_id, text))
+        return {"ok": True, "result": {"message_id": self._next_id}}
+
+    def edit_text(self, chat_id, message_id, text):
+        if self._fail_edit:
+            raise TelegramError("simulated edit failure")
+        self.edits.append((chat_id, message_id, text))
+        return {"ok": True, "result": {}}
+
+
+def _changed(games: list[dict], index: int, title: str) -> list[dict]:
+    out = [dict(g) for g in games]
+    out[index]["title"] = title
+    return out
+
+
+class EditFlowTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.settings = _settings(self.dir)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _dest(self, max_edits=10):
+        return Destination(
+            name="تلگرام",
+            token_env="TELEGRAM_BOT_TOKEN",
+            enabled=True,
+            chat_id="@test_channel",
+            max_per_run=5,
+            baseline_on_first_run=True,
+            state_file=self.dir / "published-telegram.json",
+            template=self.settings.template,
+            make_sender=lambda token: EditSender(),
+            max_edits_per_run=max_edits,
+        )
+
+    def _post_one(self, dest, games, sender):
+        publish_destination(dest, games, self.settings, sender, NOW, dry_run=False)
+
+    def test_posted_message_id_and_hash_are_stored(self):
+        dest = self._dest()
+        games = _games(2)
+        self._post_one(dest, games, EditSender())  # baseline
+        sender = EditSender()
+        self._post_one(dest, _games(3), sender)
+        state = load_state(dest.state_file)
+        posted = [e for e in state.games.values() if e.get("status") == "posted"]
+        self.assertEqual(len(posted), 1)
+        self.assertIsInstance(posted[0]["message_id"], int)
+        self.assertEqual(len(posted[0]["hash"]), 16)
+
+    def test_changed_game_text_edits_the_existing_post_once(self):
+        dest = self._dest()
+        games = _games(3)
+        self._post_one(dest, games[:1], EditSender())  # baseline: id0 seen
+        sender = EditSender()
+        self._post_one(dest, games[:2], sender)  # id1 posted
+        self.assertEqual(len(sender.sent), 1)
+
+        changed = _changed(games[:2], 1, "بازی تغییر یافته")
+        sender2 = EditSender()
+        self._post_one(dest, changed, sender2)
+        self.assertEqual(len(sender2.edits), 1)
+        chat, message_id, text = sender2.edits[0]
+        self.assertEqual(chat, "@test_channel")
+        self.assertIn("بازی تغییر یافته", text)
+        self.assertEqual(sender2.sent, [])
+
+        sender3 = EditSender()
+        self._post_one(dest, changed, sender3)  # بدون تغییر دوباره ویرایش نمی‌شود
+        self.assertEqual(sender3.edits, [])
+
+    def test_failed_edit_is_retried_on_next_run(self):
+        dest = self._dest()
+        games = _games(2)
+        self._post_one(dest, games[:1], EditSender())
+        self._post_one(dest, games[:2], EditSender())
+        changed = _changed(games[:2], 1, "بازی تغییر یافته")
+
+        result = publish_destination(dest, changed, self.settings, EditSender(fail_edit=True), NOW, dry_run=False)
+        self.assertEqual(result["edit_failed"], 1)
+
+        retry = EditSender()
+        self._post_one(dest, changed, retry)
+        self.assertEqual(len(retry.edits), 1)
+
+    def test_edits_respect_max_edits_per_run(self):
+        dest = self._dest(max_edits=1)
+        games = _games(3)
+        self._post_one(dest, games[:1], EditSender())
+        self._post_one(dest, games[:3], EditSender())  # id1 و id2 پست شده‌اند
+        changed = [dict(g) for g in games]
+        changed[1]["title"] = "الف"
+        changed[2]["title"] = "ب"
+        sender = EditSender()
+        self._post_one(dest, changed, sender)
+        self.assertEqual(len(sender.edits), 1)
+
+    def test_sender_without_edit_support_never_edits(self):
+        class PlainSender:
+            def __init__(self):
+                self.sent = []
+
+            def send_text(self, chat_id, text):
+                self.sent.append(text)
+                return {"ok": True}
+
+        dest = self._dest()
+        games = _games(2)
+        self._post_one(dest, games[:1], EditSender())
+        self._post_one(dest, games[:2], PlainSender())
+        changed = _changed(games[:2], 1, "بازی تغییر یافته")
+        plain = PlainSender()
+        result = publish_destination(dest, changed, self.settings, plain, NOW, dry_run=False)
+        self.assertEqual(result["edited"], 0)
+        self.assertEqual(plain.sent, [])
+
+
+class TelegramEditTests(unittest.TestCase):
+    def test_edit_calls_edit_method_with_message_id(self):
+        session = FakeSession([FakeResponse(200, {"ok": True, "result": {"message_id": 5}})])
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
+        client.edit_text("@test_channel", 5, "new text")
+        self.assertEqual(session.calls[0]["url"], f"https://api.telegram.org/bot{TOKEN}/editMessageText")
+        self.assertEqual(session.calls[0]["json"], {"chat_id": "@test_channel", "message_id": 5, "text": "new text"})
+
+    def test_not_modified_counts_as_success(self):
+        body = {"ok": False, "error_code": 400, "description": "Bad Request: message is not modified"}
+        session = FakeSession([FakeResponse(400, body)])
+        client = TelegramClient(TOKEN, TG_SETTINGS, session=session, sleep=lambda s: None)
+        client.edit_text("@test_channel", 5, "same text")  # نباید خطا بدهد
+        self.assertEqual(len(session.calls), 1)
 
 if __name__ == "__main__":
     unittest.main()

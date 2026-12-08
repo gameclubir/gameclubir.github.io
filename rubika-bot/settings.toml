@@ -34,8 +34,8 @@ chat_id = "@GameClub_PC_PS"
 max_per_run = 2
 # اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند (جلوگیری از ارسال انبوه)
 baseline_on_first_run = true
-# کمترین فاصله‌ی بین دو اجرای واقعی (ساعت). باید کمتر از فاصله‌ی cron در workflow باشد.
-check_interval_hours = 5
+# کمترین فاصله‌ی بین دو اجرای واقعی (ساعت). باید کمتر از فاصله‌ی cron در workflow باشد (۰.۴ = ۲۴ دقیقه، cron = هر ۳۰ دقیقه).
+check_interval_hours = 0.4
 # سقف طول متن پست (کاراکتر)
 max_chars = 3500
 
@@ -81,6 +81,8 @@ chat_id = "@GameClub_PC_PS"
 max_per_run = 2
 # اولین اجرا: بازی‌های موجود فقط ثبت شوند و پست نشوند
 baseline_on_first_run = true
+# حداکثر تعداد ویرایش پست‌هایی که متنشان در سایت تغییر کرده، در هر اجرا
+max_edits_per_run = 10
 # مستندات: https://core.telegram.org/bots/api (ساختار URL و sendMessage بررسی شده است)
 api_base_url = "https://api.telegram.org"
 timeout_seconds = 20

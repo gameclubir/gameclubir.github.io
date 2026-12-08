@@ -59,6 +59,7 @@ def _destinations(settings: Settings) -> list[Destination]:
             state_file=settings.telegram_state_file,
             template=settings.telegram_template,
             make_sender=lambda token: TelegramClient(token, settings.telegram),
+            max_edits_per_run=settings.telegram.max_edits_per_run,
         ),
     ]
 
@@ -126,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
 
         result = publish_destination(dest, games, settings, sender, started, args.dry_run)
         results[dest.name] = result
-        if result["failed"]:
+        if result["failed"] or result["edit_failed"]:
             any_failed = True
 
     summary = {"active": len(games), "destinations": results}
