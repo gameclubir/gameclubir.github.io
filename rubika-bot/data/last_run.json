@@ -3,11 +3,11 @@
   "destinations": {
     "تلگرام": {
       "baselined": 0,
-      "edit_failed": 0,
-      "edited": 0,
+      "edit_failed": 1,
+      "edited": 2,
       "failed": 0,
-      "new": 17,
-      "posted": 2,
+      "new": 15,
+      "posted": 10,
       "skipped": 0
     },
     "روبیکا": {
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T07:55:58.308261+00:00",
-  "started_at": "2026-12-08T07:55:52.762363+00:00",
+  "finished_at": "2026-12-08T10:31:03.688109+00:00",
+  "started_at": "2026-12-08T10:30:41.505959+00:00",
   "status": "partial"
 }
