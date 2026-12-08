@@ -83,6 +83,8 @@ def _apply_edits(dest, games, settings, sender, state: State, now: datetime) -> 
         if game is None:
             continue
         kind = entry.get("kind", "text")
+        if kind == "text" and _upgrade_to_photo(dest, game, settings, sender, state, entry, game_id, now, counts):
+            continue
         cover = _cover(game) if kind == "photo" else None
         if kind == "photo" and cover is None:
             continue  # کاور از سایت حذف شده؛ عکس پست قبلی را نمی‌توانیم بدون عکس نگه داریم
@@ -120,6 +122,52 @@ def _apply_edits(dest, games, settings, sender, state: State, now: datetime) -> 
         counts["edited"] += 1
         log.info("[%s] پست ویرایش شد: %s", dest.name, entry.get("title", game_id))
     return counts
+
+
+def _upgrade_to_photo(dest, game, settings, sender, state: State, entry: dict, game_id: str, now: datetime, counts: dict) -> bool:
+    """پست متنیِ قبلی حالا کاور دارد: پست عکس‌دار تازه فرستاده می‌شود و بعد پست متنی قبلی حذف می‌شود.
+
+    تلگرام اجازه نمی‌دهد یک پست متنی را با ویرایش به عکس تبدیل کنی، پس پست جدید لازم است.
+    پست جدید اول فرستاده می‌شود تا اگر کاور هنوز قابل دانلود نبود، پست قبلی دست‌نخورده بماند.
+    برمی‌گرداند True یعنی این بازی در این اجرا مدیریت شد (و نباید متن آن ویرایش شود).
+    """
+    cover = _cover(game)
+    if cover is None or not hasattr(sender, "send_photo") or not hasattr(sender, "delete_message"):
+        return False
+    title = entry.get("title", game_id)
+    try:
+        text = _render(game, settings, dest)
+    except ValueError:
+        return False
+    if len(text) > MAX_CAPTION_LENGTH:
+        return False
+
+    try:
+        response = sender.send_photo(dest.chat_id, cover, text)
+    except SEND_ERRORS as exc:
+        counts["edit_failed"] += 1
+        log.warning("[%s] کاور «%s» هنوز قابل ارسال نیست؛ پست متنی قبلی باقی می‌ماند: %s", dest.name, title, exc)
+        return False  # تغییر متن همان پست متنی همچنان اعمال شود
+
+    new_message_id = _message_id(response)
+    if new_message_id is None:
+        counts["edit_failed"] += 1
+        log.error("[%s] پست عکس «%s» شماره پیام نداشت؛ پست متنی قبلی حذف نشد.", dest.name, title)
+        return True
+
+    # ثبت پیام جدید قبل از حذف قدیمی، تا اگر حذف ناموفق شد، اجرای بعد دوباره پست نکند
+    old_message_id = entry["message_id"]
+    entry.update({"kind": "photo", "message_id": new_message_id, "hash": text_hash(text, cover), "edited_at": now.isoformat()})
+    save_state(dest.state_file, state)
+    counts["edited"] += 1
+    log.info("[%s] کاور به پست «%s» اضافه شد.", dest.name, title)
+
+    try:
+        sender.delete_message(dest.chat_id, old_message_id)
+    except SEND_ERRORS as exc:
+        # تلگرام ممکن است حذف پیام‌های قدیمی را نپذیرد؛ در آن صورت باید پست متنی را دستی حذف کرد
+        log.warning("[%s] پست متنی قدیمی «%s» حذف نشد (%s). لطفاً دستی حذف شود.", dest.name, title, exc)
+    return True
 
 
 def _send(dest, sender, game, text: str) -> tuple[object, str]:
