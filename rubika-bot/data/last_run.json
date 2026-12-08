@@ -4,10 +4,10 @@
     "تلگرام": {
       "baselined": 0,
       "edit_failed": 0,
-      "edited": 12,
+      "edited": 0,
       "failed": 0,
-      "new": 5,
-      "posted": 5,
+      "new": 0,
+      "posted": 0,
       "skipped": 0
     },
     "روبیکا": {
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-08T11:01:23.165878+00:00",
-  "started_at": "2026-12-08T11:00:59.412893+00:00",
+  "finished_at": "2026-12-08T11:30:40.385362+00:00",
+  "started_at": "2026-12-08T11:30:38.010135+00:00",
   "status": "partial"
 }
