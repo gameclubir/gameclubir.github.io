@@ -18,7 +18,7 @@ const partsOf = (g) => {
   return list.length ? list : g.download_url ? [{ label: "", url: g.download_url }] : [];
 };
 
-// Color themes: applied on every page from localStorage (gc_theme_v2)
+// Color themes: applied on every page from localStorage (gc_theme_v3). Default: peach (cream design)
 const THEMES = {
   gold: { name: "طلایی", gold: "#ffc04a", amber: "#ff8a1f", rgb: "255, 190, 80", rgb2: "255, 140, 30" },
   silver: { name: "نقره‌ای", gold: "#e8ecf2", amber: "#9aa4b2", rgb: "232, 236, 242", rgb2: "154, 164, 178" },
@@ -55,15 +55,15 @@ function applyTheme(key) {
   st.setProperty("--accent2-rgb", th.rgb2);
 }
 function currentTheme() {
-  try { return localStorage.getItem("gc_theme_v2") || "white"; } catch (x) { return "white"; }
+  try { return localStorage.getItem("gc_theme_v3") || "peach"; } catch (x) { return "peach"; }
 }
 function setTheme(key) {
-  try { localStorage.setItem("gc_theme_v2", key); } catch (x) {}
+  try { localStorage.setItem("gc_theme_v3", key); } catch (x) {}
   applyTheme(key);
 }
 applyTheme(currentTheme());
 const cover = (g) =>
-  g.cover_url ? `url('${safeUrl(g.cover_url).replace(/'/g, "%27")}')` : "linear-gradient(135deg,#3a2a10,#0e0e10)";
+  g.cover_url ? `url('${safeUrl(g.cover_url).replace(/'/g, "%27")}')` : "linear-gradient(135deg,#f3e3d0,#e2c7ab)";
 
 function notice(msg, isError = true) {
   const el = $("#notice");
