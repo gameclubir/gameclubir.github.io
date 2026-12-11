@@ -815,36 +815,47 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
   .game-ai-note { margin-top:6px; font-size:.7rem; }
 }
 
-/* Desktop sidebar: logo at the top, followed immediately by the three compact main tabs. */
+/* Desktop sidebar: compact content only, no empty full-height rail. */
 @media (min-width: 1024px) {
   .rail {
     flex: 0 0 92px;
     width: 92px;
+    height: fit-content;
+    min-height: 0;
+    align-self: flex-start;
     justify-content: flex-start;
-    gap: 12px;
-    padding: 14px 8px;
+    gap: 8px;
+    padding: 10px 8px;
+    position: sticky;
+    top: 18px;
   }
   .logo-slot {
-    flex: 0 0 70px;
-    min-height: 70px;
-    height: 70px;
+    flex: 0 0 58px;
+    min-height: 58px;
+    height: 58px;
+    margin: 0;
   }
   .logo-slot img {
-    max-height: 66px;
+    max-height: 58px;
     max-width: 100%;
-    transform: scale(1.12);
+    transform: scale(1.08);
   }
   .rail-nav {
     flex: 0 0 auto;
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     width: 100%;
+    margin: 0;
   }
   .rail-nav a {
-    padding: 8px 3px;
-    border-radius: 12px;
-    font-size: 11px;
-    line-height: 1.5;
+    padding: 7px 3px;
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.35;
   }
+  /* The sidebar already carries the brand mark; remove the duplicate header logo. */
+  .topbar > .top-logo { display: none; }
 }
 
 
