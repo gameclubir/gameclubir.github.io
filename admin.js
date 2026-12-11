@@ -380,15 +380,15 @@ function renderRequests() {
     if (!job) return r.processing_job_id ? "در صف پردازش" : "تأیید و انتشار خودکار";
     if (job.status === "published") return "منتشر شد";
     if (job.status === "processing") return "در حال پردازش";
-    if (job.status === "queued") return "در صف پردازش";
+    if (job.status === "queued") return "شروع پردازش";
     if (job.status === "failed") return "تلاش مجدد";
     return "تأیید و انتشار خودکار";
   };
   $("#requests-table").innerHTML = REQUESTS.length
     ? REQUESTS.map((r) => {
         const job = r.processing_job_id ? REQUEST_JOBS[r.processing_job_id] : null;
-        const action = job?.status === "failed" ? "retry" : "approve";
-        const disabled = job && ["published", "processing", "queued"].includes(job.status);
+        const action = ["failed", "queued"].includes(job?.status) ? "retry" : "approve";
+        const disabled = job && ["published", "processing"].includes(job.status);
         const status = job?.status === "failed" ? (job.error_message || "پردازش ناموفق بود.") : "";
         return `<tr>
           <td>${esc(r.game_name)}</td>
