@@ -125,7 +125,6 @@ async function initGames() {
   $("#f-os").addEventListener("change", applyFilters);
   $("#f-gpu").addEventListener("change", applyFilters);
   ALL = await fetchGames();
-  if (pageGone()) return;
   applyFilters();
   restoreGamesScroll();
   // Remember where the list was scrolled when a game is opened, so going back returns there
@@ -212,7 +211,6 @@ async function initGame() {
   const id = new URLSearchParams(location.search).get("id");
   if (!id) return notice(t("not_found"));
   const { data: g, error } = await sb.from("games").select("*").eq("id", id).eq("is_active", true).maybeSingle();
-  if (pageGone()) return;
   if (error || !g) return notice(t("not_found"));
 
   document.title = `${g.title} — GAME CLUB`;
@@ -307,7 +305,6 @@ async function bindRating(g) {
   const box = $("#rate-box");
   if (!box) return;
   const { data: { session } } = await sb.auth.getSession();
-  if (pageGone()) return;
   if (!session) {
     box.innerHTML = `<p class="muted">${esc(t("rate_login"))} <a href="profile.html">${esc(t("profile"))}</a></p>`;
     return;
@@ -362,7 +359,6 @@ async function bindFavorite(g) {
   const host = $("#fav-box");
   if (!host || !sb) return;
   const { data: { session } } = await sb.auth.getSession();
-  if (pageGone()) return;
   if (!session) {
     host.innerHTML = `<p class="muted">${esc(t("rate_login"))} <a href="profile.html">${esc(t("profile"))}</a></p>`;
     return;

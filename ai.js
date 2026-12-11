@@ -106,7 +106,6 @@ async function saveSpecs(fd) {
 async function prefillSpecs() {
   if (!CONFIGURED || !sb) return;
   const { data: { session } } = await sb.auth.getSession();
-  if (pageGone()) return;
   if (!session) return;
   const { data } = await sb.from("profiles").select("pc_specs").eq("id", session.user.id).maybeSingle();
   const s = data?.pc_specs || {};
@@ -124,7 +123,6 @@ async function initAI() {
     notice(t("setup_needed"));
   } else {
     const { data } = await sb.from("games").select("id,title").order("title");
-  if (pageGone()) return;
     $("#pc-game").innerHTML =
       (data || []).map((g) => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join("") || `<option value="">—</option>`;
   }

@@ -107,7 +107,6 @@ async function loadLogo() {
   const slots = document.querySelectorAll("[data-logo], .top-logo, .profile-logo, #logo-slot");
   if (!slots.length || !sb) return;
   const { data } = await sb.from("site_settings").select("value").eq("key", "logo_url").maybeSingle();
-  if (pageGone()) return;
   if (typeof data?.value === "string" && data.value) {
     // The logo opens the profile page; a small label sits under it everywhere except on the profile page itself
     const label = here === "profile.html" ? "" : `<small class="logo-label">${esc(t("profile"))}</small>`;
@@ -162,7 +161,6 @@ async function initHome() {
     fetchGames(),
     sb.from("social_links").select("*").eq("enabled", true).order("sort_order"),
   ]);
-  if (pageGone()) return;
 
 
 
@@ -273,15 +271,7 @@ async function submitSuggestion(e) {
   notice("پیشنهادت ثبت شد. ممنون!", false);
 }
 
-// True once Barba has swapped this page out, so late async work must not touch its DOM.
-function pageGone() {
-  return !window.PAGE_ROOT || !window.PAGE_ROOT.isConnected;
-}
-
-// Shared shell plus the current page's init. Runs on first load and again after every Barba page change.
-function runPageInit() {
-  window.PAGE_ROOT = document.querySelector('[data-barba="container"]');
-  applyI18n();
+document.addEventListener("DOMContentLoaded", () => {
   renderShell();
   const suggestForm = document.getElementById("suggest-form");
   if (suggestForm) suggestForm.addEventListener("submit", submitSuggestion);
@@ -293,6 +283,4 @@ function runPageInit() {
   }
   const init = PAGES[document.body.dataset.page];
   if (init) init();
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", runPageInit);
-else runPageInit();
+});
