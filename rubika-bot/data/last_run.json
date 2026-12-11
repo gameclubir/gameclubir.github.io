@@ -4,7 +4,7 @@
     "تلگرام": {
       "baselined": 0,
       "edit_failed": 0,
-      "edited": 2,
+      "edited": 0,
       "failed": 0,
       "new": 0,
       "posted": 0,
@@ -20,7 +20,7 @@
       "skipped": 0
     }
   },
-  "finished_at": "2026-12-11T13:30:55.449050+00:00",
-  "started_at": "2026-12-11T13:30:45.682541+00:00",
+  "finished_at": "2026-12-11T14:00:54.417699+00:00",
+  "started_at": "2026-12-11T14:00:50.329644+00:00",
   "status": "partial"
 }
