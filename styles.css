@@ -775,42 +775,42 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 /* Game Club AI — compact homepage suggestion card */
 .game-ai-request {
   direction: rtl; box-sizing: border-box; width: 100%;
-  padding: 22px 26px; border: 1.5px solid rgba(255,255,255,.95);
-  border-radius: 30px; color: #332720;
+  padding: 14px 18px; border: 1.5px solid rgba(255,255,255,.95);
+  border-radius: 22px; color: #332720;
   background: linear-gradient(135deg,#fff8ef 0%,#f8e6d3 55%,#ffeedf 100%);
-  box-shadow: 0 8px 24px rgba(104,72,48,.09), inset 0 0 0 3px rgba(255,255,255,.34);
+  box-shadow: 0 6px 18px rgba(104,72,48,.08), inset 0 0 0 2px rgba(255,255,255,.3);
 }
-.game-ai-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
-.game-ai-heading h2 { margin:0; color:#30251f; font-size:1.55rem; line-height:1.25; font-weight:850; letter-spacing:-.025em; }
-.game-ai-heading p { margin:0; color:#887363; font-size:.98rem; }
-.game-ai-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px 12px; }
-.game-ai-form label { grid-column:1 / -1; color:#887363; font-size:.98rem; font-weight:700; margin-bottom:-3px; }
+.game-ai-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+.game-ai-heading h2 { margin:0; color:#30251f; font-size:1.2rem; line-height:1.25; font-weight:850; letter-spacing:-.025em; }
+.game-ai-heading p { margin:2px 0 0; color:#887363; font-size:.82rem; }
+.game-ai-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 10px; }
+.game-ai-form label { grid-column:1 / -1; color:#887363; font-size:.82rem; font-weight:700; margin-bottom:-3px; }
 .game-ai-form input {
-  min-width:0; width:100%; min-height:54px; box-sizing:border-box; padding:11px 17px;
-  border:1.5px solid #efdfd0; border-radius:19px; outline:none;
-  background:rgba(255,250,244,.82); color:#382c25; font:inherit; font-size:1rem;
+  min-width:0; width:100%; min-height:42px; box-sizing:border-box; padding:8px 13px;
+  border:1.5px solid #efdfd0; border-radius:14px; outline:none;
+  background:rgba(255,250,244,.82); color:#382c25; font:inherit; font-size:.9rem;
   text-align:right; box-shadow:inset 0 2px 3px rgba(90,60,35,.035);
 }
 .game-ai-form input::placeholder { color:#85817e; opacity:1; }
 .game-ai-form input:focus { border-color:#a58b78; box-shadow:0 0 0 3px rgba(165,139,120,.12); }
 .game-ai-form button {
-  min-height:54px; padding:10px 20px; border:1.5px solid rgba(255,255,255,.3);
-  border-radius:19px; color:#fff9f3; background:linear-gradient(135deg,#665448,#342b27);
-  box-shadow:0 6px 14px rgba(64,45,34,.15),inset 0 1px 0 rgba(255,255,255,.16);
-  font:inherit; font-size:.98rem; font-weight:800; cursor:pointer; white-space:nowrap;
+  min-height:42px; padding:8px 15px; border:1.5px solid rgba(255,255,255,.3);
+  border-radius:14px; color:#fff9f3; background:linear-gradient(135deg,#665448,#342b27);
+  box-shadow:0 5px 12px rgba(64,45,34,.13),inset 0 1px 0 rgba(255,255,255,.16);
+  font:inherit; font-size:.84rem; font-weight:800; cursor:pointer; white-space:nowrap;
   transition:transform .2s ease,opacity .2s ease;
 }
 .game-ai-form button:hover { transform:translateY(-1px); }
 .game-ai-form button:disabled { opacity:.58; cursor:wait; transform:none; }
-.game-ai-note { margin:12px 0 0; color:#887363; font-size:.88rem; line-height:1.7; }
+.game-ai-note { margin:7px 0 0; color:#887363; font-size:.76rem; line-height:1.5; }
 @media (max-width:640px) {
-  .game-ai-request { padding:18px 16px; border-radius:24px; }
-  .game-ai-heading { align-items:flex-start; flex-direction:column; gap:3px; margin-bottom:14px; }
-  .game-ai-heading h2 { font-size:1.35rem; }
-  .game-ai-heading p { font-size:.88rem; }
-  .game-ai-form { grid-template-columns:1fr; gap:9px; }
-  .game-ai-form label { grid-column:auto; font-size:.9rem; }
-  .game-ai-form input { min-height:50px; border-radius:16px; font-size:.96rem; }
-  .game-ai-form button { min-height:50px; width:100%; border-radius:16px; font-size:.94rem; }
-  .game-ai-note { margin-top:10px; font-size:.82rem; }
+  .game-ai-request { padding:12px 12px; border-radius:18px; }
+  .game-ai-heading { align-items:center; flex-direction:row; gap:8px; margin-bottom:8px; }
+  .game-ai-heading h2 { font-size:1.05rem; }
+  .game-ai-heading p { font-size:.74rem; }
+  .game-ai-form { grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+  .game-ai-form label { grid-column:1 / -1; font-size:.78rem; }
+  .game-ai-form input { min-height:40px; padding:7px 10px; border-radius:12px; font-size:.84rem; }
+  .game-ai-form button { min-height:40px; width:auto; padding:7px 10px; border-radius:12px; font-size:.75rem; }
+  .game-ai-note { margin-top:6px; font-size:.7rem; }
 }
