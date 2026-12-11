@@ -310,7 +310,7 @@ async function loadSocial() {
   SOCIAL = data || [];
   $("#social-table").innerHTML = SOCIAL.length
     ? SOCIAL.map(
-        (s) => `<tr>
+        (s) => `<tr data-platform="${esc(s.platform)}">
           <td>${esc(SOCIAL_LABELS[s.platform] || s.platform)}</td>
           <td>${esc(s.title || "—")}</td>
           <td class="ltr">${esc(s.url)}</td>
