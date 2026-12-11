@@ -391,12 +391,10 @@ function renderRequests() {
         const disabled = job?.status === "processing";
         const status = job?.status === "failed" ? (job.error_message || "پردازش ناموفق بود.") : "";
         return `<tr>
-          <td>${esc(r.game_name)}</td>
-          <td>${esc(r.note || "—")}</td>
-          <td class="ltr">${esc(r.contact || "—")}</td>
-          <td>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</td>
-          <td><button class="chip ${job?.status === "published" ? "on" : ""} ${action === "update" ? "request-update-btn" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="muted" title="${esc(status)}">${esc(status.slice(0, 90))}</small>` : ""}</td>
-          <td><button class="btn danger sm" data-act="del" data-id="${r.id}">حذف</button></td>
+          <td class="request-game-cell"><span class="request-game-mark">GC</span><strong>${esc(r.game_name)}</strong></td>
+          <td class="request-date-cell"><span>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</span></td>
+          <td class="request-action-cell"><button class="chip ${job?.status === "published" ? "on" : ""} ${action === "update" ? "request-update-btn" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="request-error" title="${esc(status)}">${esc(status.slice(0, 70))}</small>` : ""}</td>
+          <td class="request-delete-cell"><button class="btn danger sm" data-act="del" data-id="${r.id}" aria-label="حذف پیشنهاد" title="حذف">×</button></td>
         </tr>`;
       }).join("")
     : `<tr><td colspan="6" class="empty">هنوز درخواستی برای تأیید ثبت نشده است.</td></tr>`;
