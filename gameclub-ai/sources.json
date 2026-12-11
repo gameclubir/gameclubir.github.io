@@ -2,23 +2,39 @@
   "schema_version": 1,
   "product": "GAME CLUB AI",
   "purpose": "Collect and normalize game metadata for editorial review; only republish content within explicitly granted permissions.",
-  "status": "source_permissions_reported_scope_review_pending",
+  "status": "permissions_scope_reported_confirmed_by_user_workflow_pending",
   "sources": [
     {
       "id": "rozegame",
       "name": "RozeGame",
       "base_url": "https://rozegame.ir",
       "enabled": false,
-      "permission_status": "permission_reported_scope_unconfirmed",
-      "permission_note": "User reports permission was obtained last year; exact permitted fields and redistribution scope still need confirmation."
+      "permission_status": "permission_confirmed_by_user",
+      "permission_note": "User explicitly confirms permission covers all listed collection and publication items: game metadata, descriptions, images/media, download links, archive passwords, and publication on GAME CLUB. Source remains disabled until the compliant collection workflow is implemented and access rules and third-party content rights are checked.",
+      "permission_scope": [
+        "game_metadata",
+        "descriptions",
+        "images_and_media",
+        "download_links",
+        "archive_passwords",
+        "publication_on_game_club"
+      ]
     },
     {
       "id": "tehranpcservice",
       "name": "Tehran PC Service",
       "base_url": "https://tehranpcservice.ir",
       "enabled": false,
-      "permission_status": "permission_reported_scope_unconfirmed",
-      "permission_note": "User reports permission was obtained last year; exact permitted fields and redistribution scope still need confirmation."
+      "permission_status": "permission_confirmed_by_user",
+      "permission_note": "User explicitly confirms permission covers all listed collection and publication items: game metadata, descriptions, images/media, download links, archive passwords, and publication on GAME CLUB. Source remains disabled until the compliant collection workflow is implemented and access rules and third-party content rights are checked.",
+      "permission_scope": [
+        "game_metadata",
+        "descriptions",
+        "images_and_media",
+        "download_links",
+        "archive_passwords",
+        "publication_on_game_club"
+      ]
     },
     {
       "id": "yasdl",
@@ -34,23 +50,39 @@
         "archive_passwords",
         "publication_on_game_club"
       ],
-      "permission_note": "User reports YasDL explicitly confirmed that permission covers all listed collection and publication items. Source remains disabled until the compliant collection workflow is implemented and access rules are checked."
+      "permission_note": "User explicitly confirms permission covers all listed collection and publication items: game metadata, descriptions, images/media, download links, archive passwords, and publication on GAME CLUB. Source remains disabled until the compliant collection workflow is implemented and access rules and third-party content rights are checked."
     },
     {
       "id": "par30game",
       "name": "Par30Game (URL confirmed by user)",
       "base_url": "http://www.par30game.ir",
       "enabled": false,
-      "permission_status": "permission_reported_scope_unconfirmed",
-      "permission_note": "User reports permission has been obtained; exact permitted fields and redistribution scope still need confirmation."
+      "permission_status": "permission_confirmed_by_user",
+      "permission_note": "User explicitly confirms permission covers all listed collection and publication items: game metadata, descriptions, images/media, download links, archive passwords, and publication on GAME CLUB. Source remains disabled until the compliant collection workflow is implemented and access rules and third-party content rights are checked.",
+      "permission_scope": [
+        "game_metadata",
+        "descriptions",
+        "images_and_media",
+        "download_links",
+        "archive_passwords",
+        "publication_on_game_club"
+      ]
     },
     {
       "id": "vgdl",
       "name": "VGDL",
       "base_url": "https://vgdl.ir",
       "enabled": false,
-      "permission_status": "permission_reported_scope_unconfirmed",
-      "permission_note": "User reports permission has been obtained; exact permitted fields and redistribution scope still need confirmation."
+      "permission_status": "permission_confirmed_by_user",
+      "permission_note": "User explicitly confirms permission covers all listed collection and publication items: game metadata, descriptions, images/media, download links, archive passwords, and publication on GAME CLUB. Source remains disabled until the compliant collection workflow is implemented and access rules and third-party content rights are checked.",
+      "permission_scope": [
+        "game_metadata",
+        "descriptions",
+        "images_and_media",
+        "download_links",
+        "archive_passwords",
+        "publication_on_game_club"
+      ]
     }
   ],
   "fields": [
