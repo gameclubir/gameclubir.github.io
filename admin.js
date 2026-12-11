@@ -45,7 +45,7 @@ async function enter(user) {
 }
 
 async function reloadAll() {
-  await Promise.all([loadGames(), loadSocial(), loadRequests(), loadLogoPreview(), loadContact(), loadUsers()]);
+  await Promise.all([loadGames(), loadSocial(), loadRequests(), loadGameClubAiJobs(), loadLogoPreview(), loadContact(), loadUsers()]);
   loadLogo();
 }
 
@@ -367,6 +367,26 @@ async function loadRequests() {
   renderRequests();
 }
 
+const AI_JOB_STATUS = {
+  queued: "در صف انتظار",
+  processing: "در حال پردازش",
+  needs_review: "نیازمند بررسی مدیر",
+  published: "منتشرشده",
+  failed: "ناموفق",
+};
+let AI_JOBS = [];
+
+async function loadGameClubAiJobs() {
+  const { data, error } = await sb.from("game_ai_jobs").select("id,game_name,status,created_at").order("created_at", { ascending: false }).limit(200);
+  if (error) return err(error);
+  AI_JOBS = data || [];
+  const target = $("#gameclub-ai-jobs-table");
+  if (!target) return;
+  target.innerHTML = AI_JOBS.length
+    ? AI_JOBS.map((job) => `<tr><td>${esc(job.game_name)}</td><td>${esc(AI_JOB_STATUS[job.status] || job.status)}</td><td>${esc(new Date(job.created_at).toLocaleString("fa-IR"))}</td></tr>`).join("")
+    : '<tr><td colspan="3" class="empty">هنوز بازی‌ای در صف نیست.</td></tr>';
+}
+
 async function onGameClubAiSubmit(e) {
   e.preventDefault();
   const form = e.currentTarget;
@@ -376,18 +396,18 @@ async function onGameClubAiSubmit(e) {
   const gameName = String(input.value || "").trim();
   if (!gameName) return;
   button.disabled = true;
-  status.textContent = "در حال ثبت بازی در صف...";
+  status.textContent = "در حال ثبت بازی در صف Game Club AI...";
   try {
-    const { error } = await sb.from("game_requests").insert({
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from("game_ai_jobs").insert({
       game_name: gameName,
-      note: "ثبت از پنل مدیریت برای پردازش توسط Game Club AI",
-      contact: null,
-      status: "new",
+      status: "queued",
+      created_by: user?.id || null,
     });
     if (error) throw error;
     form.reset();
-    status.textContent = "بازی با موفقیت به صف پیشنهادها اضافه شد.";
-    await loadRequests();
+    status.textContent = "بازی در صف اختصاصی Game Club AI ثبت شد.";
+    await loadGameClubAiJobs();
   } catch (e) {
     status.textContent = "ثبت بازی انجام نشد.";
     err(e);
