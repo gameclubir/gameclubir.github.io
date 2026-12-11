@@ -846,3 +846,32 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
     line-height: 1.5;
   }
 }
+
+
+/* Compact Game Club AI request table */
+.requests-compact-table { border-collapse: separate; border-spacing: 0 6px; font-size: .82rem; }
+.requests-compact-table th { padding: 5px 10px 8px; font-size: .72rem; }
+.requests-compact-table td { padding: 8px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.025); }
+.requests-compact-table td:first-child { border-inline-start: 1px solid var(--line); border-radius: 0 11px 11px 0; }
+.requests-compact-table td:last-child { border-inline-end: 1px solid var(--line); border-radius: 11px 0 0 11px; }
+.request-game-cell { min-width: 190px; }
+.request-game-cell strong { font-size: .84rem; font-weight: 750; }
+.request-game-mark { display: inline-grid; place-items: center; width: 25px; height: 25px; margin-inline-end: 8px; border-radius: 8px; background: linear-gradient(145deg, rgba(220,180,105,.24), rgba(220,180,105,.07)); border: 1px solid rgba(220,180,105,.25); color: var(--amber); font-size: .58rem; font-weight: 900; vertical-align: middle; }
+.request-date-cell { color: var(--muted); white-space: nowrap; font-size: .75rem; }
+.request-action-cell { min-width: 135px; }
+.request-action-cell .chip { min-width: 112px; justify-content: center; padding: 6px 10px; font-size: .74rem; }
+.request-error { display: block; max-width: 190px; margin-top: 4px; color: var(--danger, #d66); font-size: .66rem; line-height: 1.4; }
+.request-delete-cell { width: 42px; text-align: center; }
+.request-delete-cell .btn { width: 27px; height: 27px; min-height: 27px; padding: 0; border-radius: 8px; font-size: 1rem; line-height: 1; }
+.requests-compact-table tbody tr { transition: transform .16s ease; }
+.requests-compact-table tbody tr:hover { transform: translateY(-1px); }
+.requests-compact-table .empty { padding: 24px 12px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
+@media (max-width: 640px) {
+  .requests-compact-table { font-size: .76rem; }
+  .requests-compact-table th, .requests-compact-table td { padding: 7px 6px; }
+  .request-game-cell { min-width: 0; }
+  .request-game-cell strong { font-size: .74rem; }
+  .request-game-mark { width: 21px; height: 21px; margin-inline-end: 5px; }
+  .request-action-cell { min-width: 104px; }
+  .request-action-cell .chip { min-width: 96px; padding: 6px 7px; font-size: .68rem; }
+}
