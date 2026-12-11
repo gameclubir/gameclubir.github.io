@@ -90,60 +90,6 @@ function matchesSystem(g) {
   return true;
 }
 
-// Cards are grouped into sheets of four (2 x 2). Sheets stack on scroll; see startSheetStack.
-function renderSheets(list) {
-  const box = $("#results");
-  if (!list.length) {
-    box.innerHTML = `<p class="empty">${esc(t("no_results"))}</p>`;
-    return;
-  }
-  const sheets = [];
-  for (let i = 0; i < list.length; i += 4) sheets.push(list.slice(i, i + 4));
-  box.innerHTML = sheets
-    .map((cards, i) => `<div class="sheet" style="--i:${i}">${cards.map(gameCard).join("")}</div>`)
-    .join("");
-}
-
-// Each sheet's cards fade and frost as the next sheet lands on them. Recalculated only when the page moves.
-let sheetStackRunning = false;
-function startSheetStack() {
-  if (sheetStackRunning) return;
-  sheetStackRunning = true;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lastScroll = -1;
-  window.addEventListener("resize", () => (lastScroll = -1));
-  const frame = () => {
-    const box = document.getElementById("results");
-    if (!box) {
-      sheetStackRunning = false;
-      return;
-    }
-    const y = window.scrollY;
-    if (y !== lastScroll) {
-      lastScroll = y;
-      const sheets = box.querySelectorAll(".sheet");
-      const vh = window.innerHeight;
-      sheets.forEach((sheet, i) => {
-        let target = 0;
-        const next = sheets[i + 1];
-        if (next && !reduce) {
-          const pinnedTop = 12 + (i + 1) * 14; // must match the sticky top in styles.css
-          const distance = next.getBoundingClientRect().top - pinnedTop;
-          const range = Math.min(vh * 0.7, sheet.offsetHeight) || 1;
-          target = Math.min(1, Math.max(0, 1 - distance / range));
-        }
-        const prev = Number(sheet.dataset.p || 0);
-        if (Math.abs(target - prev) >= 0.01) {
-          sheet.dataset.p = target.toFixed(3);
-          sheet.style.setProperty("--p", target.toFixed(3));
-        }
-      });
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
 function applyFilters() {
   const q = $("#q").value.trim().toLowerCase();
   const cmp = SORTS[$("#sort").value];
@@ -154,7 +100,8 @@ function applyFilters() {
       matchesSystem(g)
   );
   if (cmp) list = list.sort(cmp);
-  renderSheets(list);
+  $("#results").innerHTML = list.length ? list.map(gameCard).join("") : `<p class="empty">${esc(t("no_results"))}</p>`;
+  [...$("#results").children].forEach((el, i) => el.style.setProperty("--i", i));
   $("#count").textContent = t("results_count").replace("{n}", num(list.length));
   markChips();
 }
@@ -180,7 +127,6 @@ async function initGames() {
   $("#f-gpu").addEventListener("change", applyFilters);
   ALL = await fetchGames();
   applyFilters();
-  startSheetStack();
   restoreGamesScroll();
   // Remember where the list was scrolled when a game is opened, so going back returns there
   $("#results").addEventListener("click", (e) => {
