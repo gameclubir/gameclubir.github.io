@@ -357,45 +357,89 @@ async function onSocialClick(e) {
   loadSocial();
 }
 
-/* پیشنهادهای بازی که کاربران از صفحه بازی‌ها فرستاده‌اند */
+/* پیشنهادهای بازی کاربران؛ تأیید مدیر به‌صورت امن یک job می‌سازد و پردازش را اجرا می‌کند. */
 let REQUESTS = [];
+let REQUEST_JOBS = {};
 
 async function loadRequests() {
   const { data, error } = await sb.from("game_requests").select("*").order("created_at", { ascending: false }).limit(500);
   if (error) return err(error);
   REQUESTS = data || [];
+  REQUEST_JOBS = {};
+  const ids = REQUESTS.map((r) => r.processing_job_id).filter(Boolean);
+  if (ids.length) {
+    const jobs = await sb.from("game_ai_jobs").select("id,status,error_message").in("id", ids);
+    if (!jobs.error) (jobs.data || []).forEach((j) => { REQUEST_JOBS[j.id] = j; });
+  }
   renderRequests();
 }
 
 function renderRequests() {
+  const label = (r) => {
+    const job = r.processing_job_id ? REQUEST_JOBS[r.processing_job_id] : null;
+    if (!job) return r.processing_job_id ? "در صف پردازش" : "تأیید و انتشار خودکار";
+    if (job.status === "published") return "منتشر شد";
+    if (job.status === "processing") return "در حال پردازش";
+    if (job.status === "queued") return "در صف پردازش";
+    if (job.status === "failed") return "تلاش مجدد";
+    return "تأیید و انتشار خودکار";
+  };
   $("#requests-table").innerHTML = REQUESTS.length
-    ? REQUESTS.map(
-        (r) => `<tr>
+    ? REQUESTS.map((r) => {
+        const job = r.processing_job_id ? REQUEST_JOBS[r.processing_job_id] : null;
+        const action = job?.status === "failed" ? "retry" : "approve";
+        const disabled = job && ["published", "processing", "queued"].includes(job.status);
+        const status = job?.status === "failed" ? (job.error_message || "پردازش ناموفق بود.") : "";
+        return `<tr>
           <td>${esc(r.game_name)}</td>
           <td>${esc(r.note || "—")}</td>
           <td class="ltr">${esc(r.contact || "—")}</td>
           <td>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</td>
-          <td><button class="chip ${r.status === "done" ? "on" : ""}" data-act="status" data-id="${r.id}">${r.status === "done" ? "تأیید شد" : "تأیید درخواست"}</button></td>
+          <td><button class="chip ${job?.status === "published" ? "on" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="muted" title="${esc(status)}">${esc(status.slice(0, 90))}</small>` : ""}</td>
           <td><button class="btn danger sm" data-act="del" data-id="${r.id}">حذف</button></td>
-        </tr>`
-      ).join("")
+        </tr>`;
+      }).join("")
     : `<tr><td colspan="6" class="empty">هنوز درخواستی برای تأیید ثبت نشده است.</td></tr>`;
 }
 
 async function onRequestsClick(e) {
   const b = e.target.closest("button[data-act]");
-  if (!b) return;
+  if (!b || b.disabled) return;
   const r = REQUESTS.find((x) => x.id === b.dataset.id);
   if (!r) return;
   if (b.dataset.act === "del") {
     if (!confirm("این پیشنهاد حذف شود؟")) return;
     const { error } = await sb.from("game_requests").delete().eq("id", r.id);
     if (error) return err(error);
-  } else {
-    const { error } = await sb.from("game_requests").update({ status: r.status === "done" ? "new" : "done" }).eq("id", r.id);
-    if (error) return err(error);
+    return loadRequests();
   }
-  loadRequests();
+
+  b.disabled = true;
+  const oldText = b.textContent;
+  b.textContent = "در حال شروع...";
+  try {
+    let jobId = r.processing_job_id;
+    if (b.dataset.act === "approve") {
+      const approved = await sb.rpc("approve_game_request", { p_request_id: r.id });
+      if (approved.error) throw approved.error;
+      jobId = approved.data;
+    }
+    if (!jobId) throw new Error("شناسه پردازش ساخته نشد.");
+    const processed = await sb.functions.invoke("game-ai-processor", { body: { job_id: jobId } });
+    if (processed.error) throw processed.error;
+    if (processed.data?.ok === false) {
+      notice("درخواست ثبت شد، اما پردازش انجام نشد: " + (processed.data.error || "خطای نامشخص"));
+    } else {
+      notice("پردازش انجام شد و وضعیت بازی به‌روزرسانی شد.", false);
+    }
+    await loadRequests();
+  } catch (x) {
+    err(x);
+    await loadRequests();
+  } finally {
+    b.disabled = false;
+    b.textContent = oldText;
+  }
 }
 
 let USERS = [];
