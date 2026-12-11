@@ -14,4 +14,4 @@ function renderThemePicker() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", renderThemePicker);
+PAGES.theme = renderThemePicker;

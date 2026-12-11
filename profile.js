@@ -35,6 +35,7 @@ async function onSignUp(e) {
 
 async function loadMe(user) {
   const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (pageGone()) return;
   if (error) return pErr(error.message);
   const p = data || { display_name: user.email, language: LANG };
   $("#me-email").textContent = user.email;
@@ -97,6 +98,7 @@ function fillAccount(user, p) {
 
 async function refreshAccount() {
   const { data: { user } } = await sb.auth.getUser();
+  if (pageGone()) return;
   if (!user) return;
   const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   fillAccount(user, p || {});
@@ -107,6 +109,7 @@ async function loadLists(uid) {
     sb.from("user_favorites").select("games(id,title,cover_url)").eq("user_id", uid).order("created_at", { ascending: false }),
     sb.from("user_recent_games").select("games(id,title,cover_url)").eq("user_id", uid).order("viewed_at", { ascending: false }).limit(12),
   ]);
+  if (pageGone()) return;
   drawMiniGames("#fav-list", fav.data, "هنوز بازی‌ای به علاقه‌مندی‌ها اضافه نکردی.");
   drawMiniGames("#recent-list", rec.data, "هنوز بازی‌ای ندیدی.");
 }
@@ -131,6 +134,7 @@ async function loadBadges(user, p, lvl) {
     sb.from("user_favorites").select("game_id", { count: "exact", head: true }).eq("user_id", uid),
     sb.from("game_ratings").select("game_id", { count: "exact", head: true }).eq("user_id", uid),
   ]);
+  if (pageGone()) return;
   const since = Date.parse(p.created_at || user.created_at || "") || Date.now();
   const days = (Date.now() - since) / 86400000;
   const badges = [
@@ -213,4 +217,4 @@ function initProfile() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", initProfile);
+PAGES.profile = initProfile;

@@ -51,6 +51,7 @@ async function reloadAll() {
 
 async function loadGames() {
   const { data, error } = await sb.from("games").select("*").order("created_at", { ascending: false });
+  if (pageGone()) return;
   if (error) return err(error);
   GAMES = data || [];
   renderGames();
@@ -298,6 +299,7 @@ async function onLogoFile(e) {
 
 async function loadLogoPreview() {
   const { data } = await sb.from("site_settings").select("value").eq("key", "logo_url").maybeSingle();
+  if (pageGone()) return;
   $("#logo-preview").innerHTML =
     typeof data?.value === "string" && data.value
       ? `<img src="${esc(safeUrl(data.value))}" alt="">`
@@ -306,6 +308,7 @@ async function loadLogoPreview() {
 
 async function loadSocial() {
   const { data, error } = await sb.from("social_links").select("*").order("sort_order");
+  if (pageGone()) return;
   if (error) return err(error);
   SOCIAL = data || [];
   $("#social-table").innerHTML = SOCIAL.length
@@ -362,6 +365,7 @@ let REQUESTS = [];
 
 async function loadRequests() {
   const { data, error } = await sb.from("game_requests").select("*").order("created_at", { ascending: false }).limit(500);
+  if (pageGone()) return;
   if (error) return err(error);
   REQUESTS = data || [];
   renderRequests();
@@ -407,6 +411,7 @@ async function loadUsers() {
     .select("id,email,display_name,language,created_at,last_seen")
     .order("created_at", { ascending: false })
     .limit(1000);
+  if (pageGone()) return;
   if (error) return err(error);
   USERS = data || [];
   await loadVisits();
@@ -471,6 +476,7 @@ function showTab(name) {
 
 async function loadContact() {
   const { data, error } = await sb.from("site_settings").select("value").eq("key", "contact_phone").maybeSingle();
+  if (pageGone()) return;
   if (error) return err(error);
   $("#contact-form [name='phone']").value = typeof data?.value === "string" ? data.value : "";
 }
@@ -521,4 +527,4 @@ function initAdmin() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", initAdmin);
+PAGES.admin = initAdmin;
