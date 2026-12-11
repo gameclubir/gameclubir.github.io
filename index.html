@@ -28,7 +28,7 @@
   }
   </script>
   <meta name="google-site-verification" content="szqPTZDykSkb3PAT4NnLDJAA6-_2-sUcoIPzHZyFrfQ" />
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body data-page="home">
   <div class="app">
@@ -54,6 +54,21 @@
               <span class="welcome-divider"></span>
               <p>از بازدید و حمایت شما از GAME CLUB سپاسگزاریم.</p>
             </div>
+          </section>
+          <section class="game-ai-request" aria-labelledby="game-ai-title">
+            <div class="game-ai-heading">
+              <div>
+                <h2 id="game-ai-title">Game Club AI</h2>
+                <p>ثبت بازی برای پردازش خودکار</p>
+              </div>
+            </div>
+            <form id="suggest-form" class="game-ai-form">
+              <label for="suggest-game-name">نام بازی</label>
+              <input id="suggest-game-name" name="game_name" maxlength="120" required
+                placeholder="مثلاً Grand Theft Auto V" autocomplete="off">
+              <button type="submit">افزودن به صف Game Club AI</button>
+            </form>
+            <p class="game-ai-note">این مرحله بازی را در صف پیشنهادها ثبت می‌کند.</p>
           </section>
 
           <div class="glass card wave">
@@ -97,12 +112,8 @@
             <div class="stats" id="stats"></div>
           </div>
           <div class="glass card">
-            <h3>خانه</h3>
+            <h3>بازی‌های پیشنهادی</h3>
             <div class="list" id="recommended"></div>
-            <form id="suggest-form" class="suggest-mini">
-              <input name="game_name" maxlength="120" required placeholder="بازی پیشنهادی…" aria-label="نام بازی">
-              <button type="submit">ارسال</button>
-            </form>
           </div>
         </aside>
       </div>
