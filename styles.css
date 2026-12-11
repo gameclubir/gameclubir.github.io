@@ -248,6 +248,12 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
   .mobile-nav a { padding: 10px 2px; font-size: 0.78rem; }
 }
 
+/* Desktop (above 820px): the side rail does the navigation, so the bottom dock is hidden. */
+@media (min-width: 821px) {
+  .mobile-nav { display: none; }
+  .app { padding-bottom: 32px; }
+}
+
 /* Desktop home layout only (1024px and wider): a horizontal four-column grid.
    Phone and tablet widths keep their existing layout. */
 @media (min-width: 1024px) {
