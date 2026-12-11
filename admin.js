@@ -378,7 +378,7 @@ function renderRequests() {
   const label = (r) => {
     const job = r.processing_job_id ? REQUEST_JOBS[r.processing_job_id] : null;
     if (!job) return r.processing_job_id ? "در صف پردازش" : "تأیید و انتشار خودکار";
-    if (job.status === "published") return "منتشر شد";
+    if (job.status === "published") return "به‌روزرسانی";
     if (job.status === "processing") return "در حال پردازش";
     if (job.status === "queued") return "شروع پردازش";
     if (job.status === "failed") return "تلاش مجدد";
@@ -387,15 +387,15 @@ function renderRequests() {
   $("#requests-table").innerHTML = REQUESTS.length
     ? REQUESTS.map((r) => {
         const job = r.processing_job_id ? REQUEST_JOBS[r.processing_job_id] : null;
-        const action = ["failed", "queued"].includes(job?.status) ? "retry" : "approve";
-        const disabled = job && ["published", "processing"].includes(job.status);
+        const action = job?.status === "published" ? "update" : ["failed", "queued"].includes(job?.status) ? "retry" : "approve";
+        const disabled = job?.status === "processing";
         const status = job?.status === "failed" ? (job.error_message || "پردازش ناموفق بود.") : "";
         return `<tr>
           <td>${esc(r.game_name)}</td>
           <td>${esc(r.note || "—")}</td>
           <td class="ltr">${esc(r.contact || "—")}</td>
           <td>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</td>
-          <td><button class="chip ${job?.status === "published" ? "on" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="muted" title="${esc(status)}">${esc(status.slice(0, 90))}</small>` : ""}</td>
+          <td><button class="chip ${job?.status === "published" ? "on" : ""} ${action === "update" ? "request-update-btn" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="muted" title="${esc(status)}">${esc(status.slice(0, 90))}</small>` : ""}</td>
           <td><button class="btn danger sm" data-act="del" data-id="${r.id}">حذف</button></td>
         </tr>`;
       }).join("")
