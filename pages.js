@@ -104,36 +104,41 @@ function renderSheets(list) {
     .join("");
 }
 
-// Each sheet fades out and frosts as the next sheet lands on it. Runs on requestAnimationFrame.
+// Each sheet's cards fade and frost as the next sheet lands on them. Recalculated only when the page moves.
 let sheetStackRunning = false;
 function startSheetStack() {
   if (sheetStackRunning) return;
   sheetStackRunning = true;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastScroll = -1;
+  window.addEventListener("resize", () => (lastScroll = -1));
   const frame = () => {
     const box = document.getElementById("results");
     if (!box) {
       sheetStackRunning = false;
       return;
     }
-    const sheets = box.querySelectorAll(".sheet");
-    const vh = window.innerHeight;
-    sheets.forEach((sheet, i) => {
-      let target = 0;
-      const next = sheets[i + 1];
-      if (next && !reduce) {
-        const pinnedTop = 12 + (i + 1) * 14; // must match the sticky top in styles.css
-        const distance = next.getBoundingClientRect().top - pinnedTop;
-        const range = Math.min(vh * 0.7, sheet.offsetHeight) || 1;
-        target = Math.min(1, Math.max(0, 1 - distance / range));
-      }
-      const prev = Number(sheet.dataset.p || 0);
-      const p = Math.abs(target - prev) < 0.001 ? target : prev + (target - prev) * 0.25;
-      if (p !== prev) {
-        sheet.dataset.p = p;
-        sheet.style.setProperty("--p", p.toFixed(3));
-      }
-    });
+    const y = window.scrollY;
+    if (y !== lastScroll) {
+      lastScroll = y;
+      const sheets = box.querySelectorAll(".sheet");
+      const vh = window.innerHeight;
+      sheets.forEach((sheet, i) => {
+        let target = 0;
+        const next = sheets[i + 1];
+        if (next && !reduce) {
+          const pinnedTop = 12 + (i + 1) * 14; // must match the sticky top in styles.css
+          const distance = next.getBoundingClientRect().top - pinnedTop;
+          const range = Math.min(vh * 0.7, sheet.offsetHeight) || 1;
+          target = Math.min(1, Math.max(0, 1 - distance / range));
+        }
+        const prev = Number(sheet.dataset.p || 0);
+        if (Math.abs(target - prev) >= 0.01) {
+          sheet.dataset.p = target.toFixed(3);
+          sheet.style.setProperty("--p", target.toFixed(3));
+        }
+      });
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
