@@ -45,7 +45,7 @@ async function enter(user) {
 }
 
 async function reloadAll() {
-  await Promise.all([loadGames(), loadSocial(), loadRequests(), loadGameClubAiJobs(), loadLogoPreview(), loadContact(), loadUsers()]);
+  await Promise.all([loadGames(), loadSocial(), loadRequests(), loadLogoPreview(), loadContact(), loadUsers()]);
   loadLogo();
 }
 
@@ -367,55 +367,6 @@ async function loadRequests() {
   renderRequests();
 }
 
-const AI_JOB_STATUS = {
-  queued: "در صف انتظار",
-  processing: "در حال پردازش",
-  needs_review: "نیازمند بررسی مدیر",
-  published: "منتشرشده",
-  failed: "ناموفق",
-};
-let AI_JOBS = [];
-
-async function loadGameClubAiJobs() {
-  const { data, error } = await sb.from("game_ai_jobs").select("id,game_name,status,created_at").order("created_at", { ascending: false }).limit(200);
-  if (error) return err(error);
-  AI_JOBS = data || [];
-  const target = $("#gameclub-ai-jobs-table");
-  if (!target) return;
-  target.innerHTML = AI_JOBS.length
-    ? AI_JOBS.map((job) => `<tr><td>${esc(job.game_name)}</td><td>${esc(AI_JOB_STATUS[job.status] || job.status)}</td><td>${esc(new Date(job.created_at).toLocaleString("fa-IR"))}</td></tr>`).join("")
-    : '<tr><td colspan="3" class="empty">هنوز بازی‌ای در صف نیست.</td></tr>';
-}
-
-async function onGameClubAiSubmit(e) {
-  e.preventDefault();
-  const form = e.currentTarget;
-  const input = $("#gameclub-ai-name");
-  const button = $("#gameclub-ai-submit");
-  const status = $("#gameclub-ai-status");
-  const gameName = String(input.value || "").trim();
-  if (!gameName) return;
-  button.disabled = true;
-  status.textContent = "در حال ثبت بازی در صف Game Club AI...";
-  try {
-    const { data: { user } } = await sb.auth.getUser();
-    const { error } = await sb.from("game_ai_jobs").insert({
-      game_name: gameName,
-      status: "queued",
-      created_by: user?.id || null,
-    });
-    if (error) throw error;
-    form.reset();
-    status.textContent = "بازی در صف اختصاصی Game Club AI ثبت شد.";
-    await loadGameClubAiJobs();
-  } catch (e) {
-    status.textContent = "ثبت بازی انجام نشد.";
-    err(e);
-  } finally {
-    button.disabled = false;
-  }
-}
-
 function renderRequests() {
   $("#requests-table").innerHTML = REQUESTS.length
     ? REQUESTS.map(
@@ -424,11 +375,11 @@ function renderRequests() {
           <td>${esc(r.note || "—")}</td>
           <td class="ltr">${esc(r.contact || "—")}</td>
           <td>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</td>
-          <td><button class="chip ${r.status === "done" ? "on" : ""}" data-act="status" data-id="${r.id}">${r.status === "done" ? "انجام شد" : "جدید"}</button></td>
+          <td><button class="chip ${r.status === "done" ? "on" : ""}" data-act="status" data-id="${r.id}">${r.status === "done" ? "تأیید شد" : "تأیید درخواست"}</button></td>
           <td><button class="btn danger sm" data-act="del" data-id="${r.id}">حذف</button></td>
         </tr>`
       ).join("")
-    : `<tr><td colspan="6" class="empty">هنوز پیشنهادی ثبت نشده است.</td></tr>`;
+    : `<tr><td colspan="6" class="empty">هنوز درخواستی برای تأیید ثبت نشده است.</td></tr>`;
 }
 
 async function onRequestsClick(e) {
@@ -557,7 +508,6 @@ function initAdmin() {
   $("#social-form").addEventListener("submit", addSocial);
   $("#social-table").addEventListener("click", onSocialClick);
   $("#requests-table").addEventListener("click", onRequestsClick);
-  $("#gameclub-ai-form").addEventListener("submit", onGameClubAiSubmit);
   $("#cover-file").addEventListener("change", (e) => uploadInto(e, "cover_url"));
   $("#video-file").addEventListener("change", (e) => uploadInto(e, "video_url"));
   $("#gallery-file").addEventListener("change", onGalleryFiles);
