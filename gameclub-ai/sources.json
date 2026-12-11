@@ -2,7 +2,7 @@
   "schema_version": 1,
   "product": "GAME CLUB AI",
   "purpose": "Collect and normalize game metadata for editorial review; only republish content within explicitly granted permissions.",
-  "status": "source_permissions_partially_confirmed",
+  "status": "source_permissions_reported_scope_review_pending",
   "sources": [
     {
       "id": "rozegame",
@@ -41,14 +41,16 @@
       "name": "Par30Game (URL confirmed by user)",
       "base_url": "http://www.par30game.ir",
       "enabled": false,
-      "permission_status": "unverified"
+      "permission_status": "permission_reported_scope_unconfirmed",
+      "permission_note": "User reports permission has been obtained; exact permitted fields and redistribution scope still need confirmation."
     },
     {
       "id": "vgdl",
       "name": "VGDL",
       "base_url": "https://vgdl.ir",
       "enabled": false,
-      "permission_status": "unverified"
+      "permission_status": "permission_reported_scope_unconfirmed",
+      "permission_note": "User reports permission has been obtained; exact permitted fields and redistribution scope still need confirmation."
     }
   ],
   "fields": [
