@@ -344,6 +344,12 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+/* Lenis smooth scrolling: its own scroll handling replaces native CSS smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 /* Cross-document View Transitions: soft fade between pages where the browser supports them */
 @view-transition { navigation: auto; }
 

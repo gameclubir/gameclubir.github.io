@@ -152,7 +152,7 @@ function restoreGamesScroll() {
   } catch (_) {}
   if (!saved || Date.now() - saved.t > SCROLL_TTL_MS) return;
   // The list is rendered asynchronously and images load later, so try again once the page has settled
-  const go = () => window.scrollTo(0, saved.y);
+  const go = () => (window.lenis ? window.lenis.scrollTo(saved.y, { immediate: true, force: true }) : window.scrollTo(0, saved.y));
   requestAnimationFrame(go);
   window.addEventListener("load", go, { once: true });
 }
