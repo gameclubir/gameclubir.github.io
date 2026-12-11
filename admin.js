@@ -367,6 +367,35 @@ async function loadRequests() {
   renderRequests();
 }
 
+async function onGameClubAiSubmit(e) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const input = $("#gameclub-ai-name");
+  const button = $("#gameclub-ai-submit");
+  const status = $("#gameclub-ai-status");
+  const gameName = String(input.value || "").trim();
+  if (!gameName) return;
+  button.disabled = true;
+  status.textContent = "در حال ثبت بازی در صف...";
+  try {
+    const { error } = await sb.from("game_requests").insert({
+      game_name: gameName,
+      note: "ثبت از پنل مدیریت برای پردازش توسط Game Club AI",
+      contact: null,
+      status: "new",
+    });
+    if (error) throw error;
+    form.reset();
+    status.textContent = "بازی با موفقیت به صف پیشنهادها اضافه شد.";
+    await loadRequests();
+  } catch (e) {
+    status.textContent = "ثبت بازی انجام نشد.";
+    err(e);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function renderRequests() {
   $("#requests-table").innerHTML = REQUESTS.length
     ? REQUESTS.map(
@@ -508,6 +537,7 @@ function initAdmin() {
   $("#social-form").addEventListener("submit", addSocial);
   $("#social-table").addEventListener("click", onSocialClick);
   $("#requests-table").addEventListener("click", onRequestsClick);
+  $("#gameclub-ai-form").addEventListener("submit", onGameClubAiSubmit);
   $("#cover-file").addEventListener("change", (e) => uploadInto(e, "cover_url"));
   $("#video-file").addEventListener("change", (e) => uploadInto(e, "video_url"));
   $("#gallery-file").addEventListener("change", onGalleryFiles);
