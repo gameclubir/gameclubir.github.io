@@ -319,7 +319,7 @@ async function loadSocial() {
           <td><button class="btn danger sm" data-act="del" data-id="${s.id}">حذف</button></td>
         </tr>`
       ).join("")
-    : `<tr><td colspan="6" class="empty">لینکی ثبت نشده است.</td></tr>`;
+    : `<tr><td colspan="4" class="empty">لینکی ثبت نشده است.</td></tr>`;
   renderStats();
 }
 
