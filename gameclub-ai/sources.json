@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "product": "GAME CLUB AI",
+  "purpose": "Collect and normalize game metadata for editorial review; never republish protected content without permission.",
+  "status": "setup_pending_source_permission",
+  "sources": [
+    {
+      "id": "rozegame",
+      "name": "RozeGame",
+      "base_url": "https://rozegame.ir",
+      "enabled": false,
+      "permission_status": "unverified"
+    },
+    {
+      "id": "tehranpcservice",
+      "name": "Tehran PC Service",
+      "base_url": "https://tehranpcservice.ir",
+      "enabled": false,
+      "permission_status": "unverified"
+    },
+    {
+      "id": "yasdl",
+      "name": "YasDL",
+      "base_url": "https://www.yasdl.com",
+      "enabled": false,
+      "permission_status": "unverified"
+    },
+    {
+      "id": "par30game",
+      "name": "Par30Game (URL confirmed by user)",
+      "base_url": "http://www.par30game.ir",
+      "enabled": false,
+      "permission_status": "unverified"
+    },
+    {
+      "id": "vgdl",
+      "name": "VGDL",
+      "base_url": "https://vgdl.ir",
+      "enabled": false,
+      "permission_status": "unverified"
+    }
+  ],
+  "fields": [
+    "title",
+    "version",
+    "release_date",
+    "genre",
+    "short_description",
+    "minimum_requirements",
+    "recommended_requirements",
+    "source_page_url",
+    "retrieved_at"
+  ],
+  "policy": {
+    "check_robots_txt": true,
+    "check_terms": true,
+    "prefer_official_api_or_feed": true,
+    "stop_on_401_403_429_or_captcha": true,
+    "no_bypass": true,
+    "no_auto_download_or_rehosting": true,
+    "require_rights_for_media_and_links": true,
+    "human_review_before_publish": true
+  }
+}
