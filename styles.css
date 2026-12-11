@@ -814,3 +814,35 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
   .game-ai-form button { min-height:40px; width:auto; padding:7px 10px; border-radius:12px; font-size:.75rem; }
   .game-ai-note { margin-top:6px; font-size:.7rem; }
 }
+
+/* Desktop sidebar: logo at the top, followed immediately by the three compact main tabs. */
+@media (min-width: 1024px) {
+  .rail {
+    flex: 0 0 92px;
+    width: 92px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 8px;
+  }
+  .logo-slot {
+    flex: 0 0 70px;
+    min-height: 70px;
+    height: 70px;
+  }
+  .logo-slot img {
+    max-height: 66px;
+    max-width: 100%;
+    transform: scale(1.12);
+  }
+  .rail-nav {
+    flex: 0 0 auto;
+    gap: 5px;
+    width: 100%;
+  }
+  .rail-nav a {
+    padding: 8px 3px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
