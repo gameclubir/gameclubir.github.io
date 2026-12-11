@@ -118,6 +118,19 @@
 
         <div class="tab-panel hidden" data-panel="requests">
         <section class="glass section">
+          <div class="section-head">
+            <h2>Game Club AI</h2>
+            <span class="muted">ثبت بازی برای پردازش خودکار</span>
+          </div>
+          <form id="gameclub-ai-form" class="form-grid">
+            <label class="full">نام بازی<input id="gameclub-ai-name" name="game_name" required maxlength="160" placeholder="مثلاً Grand Theft Auto V"></label>
+            <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="btn" type="submit" id="gameclub-ai-submit">افزودن به صف Game Club AI</button>
+              <span class="muted" id="gameclub-ai-status" role="status" aria-live="polite">این مرحله بازی را در صف پیشنهادها ثبت می‌کند.</span>
+            </div>
+          </form>
+        </section>
+        <section class="glass section">
           <h2>پیشنهاد بازی‌ها</h2>
           <div style="overflow-x:auto">
             <table>
