@@ -101,7 +101,6 @@ function applyFilters() {
   );
   if (cmp) list = list.sort(cmp);
   $("#results").innerHTML = list.length ? list.map(gameCard).join("") : `<p class="empty">${esc(t("no_results"))}</p>`;
-  [...$("#results").children].forEach((el, i) => el.style.setProperty("--i", i));
   $("#count").textContent = t("results_count").replace("{n}", num(list.length));
   markChips();
 }
