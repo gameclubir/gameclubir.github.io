@@ -943,8 +943,10 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 .game-search input { flex:1 1 auto; width:0; min-width:0; opacity:0; color:var(--text); padding:10px 0; font-size:.92rem; transition:opacity .2s ease; }
 .game-search.is-expanded input { width:auto; opacity:1; }
 .game-search input::placeholder { color:var(--muted); }
-.game-search button[type="submit"] { flex:0 0 38px; width:38px; height:38px; padding:0; display:grid; place-items:center; border-radius:50%; background:transparent; color:#000; border:0; box-shadow:none; cursor:pointer; }
-.game-search.is-expanded button[type="submit"] { background:rgba(255,255,255,.68); border:1px solid rgba(0,0,0,.12); box-shadow:0 2px 6px rgba(0,0,0,.10); }
+.game-search button[type="submit"] { flex:0 0 44px; width:44px; height:44px; padding:0; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.38); color:#000; border:1px solid rgba(255,255,255,.82); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(65,48,35,.12); -webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%); cursor:pointer; transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s ease; }
+.game-search button[type="submit"]:hover { background:rgba(255,255,255,.62); box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 7px 19px rgba(65,48,35,.16); transform:translateY(-1px); }
+.game-search button[type="submit"]:active { transform:scale(.94); }
+.game-search.is-expanded button[type="submit"] { background:rgba(255,255,255,.68); border:1px solid rgba(255,255,255,.9); box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 7px rgba(0,0,0,.09); }
 .game-search button[type="submit"] svg { width:22px; height:22px; fill:none; stroke:#000; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .game-search .search-clear { flex:0 0 25px; width:25px; height:25px; padding:0; border-radius:50%; background:rgba(255,255,255,.72); color:#222; font-size:1rem; }
 .game-search.is-collapsed input,.game-search.is-collapsed .search-clear { display:none; }
