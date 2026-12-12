@@ -29,7 +29,13 @@ function plain(v: unknown): string {
     .replace(/\s+/g, " ").trim();
 }
 function norm(v: unknown): string {
-  return plain(v).toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim().replace(/\s+/g, " ");
+  let s = plain(v).toLowerCase().normalize("NFKC");
+  // Common game-title aliases and Roman-numeral variants.
+  s = s.replace(/\bdark\s+souls\s+ii\b/g, "dark souls 2")
+    .replace(/\bcod\b/g, "call of duty")
+    .replace(/\bmw\b/g, "modern warfare")
+    .replace(/\bii\b/g, "2");
+  return s.replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim().replace(/\s+/g, " ");
 }
 function score(a: unknown, b: unknown): number {
   const x = norm(a), y = norm(b);
