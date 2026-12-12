@@ -132,14 +132,40 @@ const RAIL_ICONS = {
   "admin.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
 };
 
+const PROFILE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const CHEVRONS = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 3.5 6 6.5l3.5-3m-7 4L6 10.5l3.5-3"/></svg>';
+
 function renderShell() {
   const here = location.pathname.split("/").pop() || "index.html";
   const links = NAV.map(
     ([href, key]) =>
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
-  if ($("#rail")) $("#rail").innerHTML = `<div id="logo-slot" class="logo-slot" data-logo></div><nav class="rail-nav">${links}</nav>`;
+  // Phone only: this button replaces the logo. One tap opens the tabs, two taps open the profile.
+  const profile = `<button type="button" id="rail-profile" class="rail-profile ${here === "profile.html" ? "active" : ""}" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
+  if ($("#rail")) $("#rail").innerHTML = `<div id="logo-slot" class="logo-slot" data-logo></div>${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
+  bindRailProfile();
   buildLang();
+}
+
+function bindRailProfile() {
+  const btn = $("#rail-profile");
+  const rail = $("#rail");
+  if (!btn || !rail) return;
+  let timer = null;
+  btn.addEventListener("click", () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+      location.href = "profile.html";
+      return;
+    }
+    timer = setTimeout(() => {
+      timer = null;
+      const open = rail.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    }, 280);
+  });
 }
 
 async function loadLogo() {
