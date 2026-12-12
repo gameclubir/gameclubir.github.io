@@ -393,7 +393,7 @@ function renderRequests() {
         return `<tr>
           <td class="request-game-cell"><span class="request-game-mark">GC</span><strong>${esc(r.game_name)}</strong></td>
           <td class="request-date-cell"><span>${esc(new Date(r.created_at).toLocaleDateString("fa-IR"))}</span></td>
-          <td class="request-action-cell"><button class="chip ${job?.status === "published" ? "on" : ""} ${action === "update" ? "request-update-btn" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button>${status ? `<small class="request-error" title="${esc(status)}">${esc(status.slice(0, 70))}</small>` : ""}</td>
+          <td class="request-action-cell"><button class="chip ${job?.status === "published" ? "on" : ""} ${action === "update" ? "request-update-btn" : ""}" data-act="${action}" data-id="${r.id}" ${disabled ? "disabled" : ""}>${esc(label(r))}</button><a class="chip" href="https://fitgirl-repacks.site/?s=${encodeURIComponent(r.game_name)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;text-decoration:none;margin-inline-start:6px">جستجو در FitGirl</a>${status ? `<small class="request-error" title="${esc(status)}">${esc(status.slice(0, 70))}</small>` : ""}</td>
           <td class="request-delete-cell"><button class="btn danger sm" data-act="del" data-id="${r.id}" aria-label="حذف پیشنهاد" title="حذف">×</button></td>
         </tr>`;
       }).join("")
