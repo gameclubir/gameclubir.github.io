@@ -283,6 +283,13 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
   .rail-chev { display: block; width: 12px; height: 12px; color: var(--ink); transition: transform 0.35s var(--ease-glass); }
   .rail-chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .rail.open .rail-chev { transform: rotate(180deg); }
+  .rail.open {
+    padding: 8px 4px; border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px rgba(120, 70, 30, 0.14);
+    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  }
   /* Tabs slide down below the profile button, one after another */
   .rail-nav {
     display: flex; flex-direction: column; gap: 4px; width: 100%;
@@ -963,3 +970,6 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 
 /* Small line icons that replace emoji in stats and buttons */
 .ui-ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-inline-end: 3px; }
+
+/* Home page: the logo and its profile label are removed from the tab column */
+body[data-page="home"] .logo-slot { display: none; }
