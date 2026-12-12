@@ -6,6 +6,24 @@ function initGameSearch() {
   const list = form.querySelector(".game-search-suggestions");
   let games = [];
   let active = -1;
+  const iconButton = form.querySelector('button[type="submit"]');
+  const expand = () => {
+    form.classList.remove("is-collapsed");
+    form.classList.add("is-expanded");
+    iconButton.setAttribute("aria-label", "جستجو");
+    iconButton.setAttribute("aria-expanded", "true");
+    input.focus();
+  };
+  const collapse = () => {
+    if (input.value.trim()) return;
+    form.classList.remove("is-expanded");
+    form.classList.add("is-collapsed");
+    iconButton.setAttribute("aria-label", "باز کردن جستجو");
+    iconButton.setAttribute("aria-expanded", "false");
+  };
+  form.addEventListener("submit", (e) => {
+    if (form.classList.contains("is-collapsed")) { e.preventDefault(); expand(); }
+  });
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded","false"); active = -1; };
   const render = (items) => {
     if (!input.value.trim() || !items.length) { close(); return; }
@@ -30,12 +48,12 @@ function initGameSearch() {
   clear.addEventListener("click", () => { input.value=""; filter(); input.focus(); });
   input.addEventListener("keydown", (e) => {
     const options = [...list.querySelectorAll(".game-search-option")];
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") { close(); collapse(); }
     if (e.key === "ArrowDown" && options.length) { e.preventDefault(); active=Math.min(active+1,options.length-1); options.forEach((o,i)=>o.classList.toggle("active",i===active)); }
     if (e.key === "ArrowUp" && options.length) { e.preventDefault(); active=Math.max(active-1,0); options.forEach((o,i)=>o.classList.toggle("active",i===active)); }
     if (e.key === "Enter" && active>=0 && options[active]) { e.preventDefault(); location.href=options[active].href; }
   });
-  document.addEventListener("click", (e) => { if (!form.contains(e.target)) close(); });
+  document.addEventListener("click", (e) => { if (!form.contains(e.target)) { close(); collapse(); } });
   if (sb) fetchGames().then(data => { games=data; filter(); });
 }
 /* GAME CLUB — منطق مشترک صفحات عمومی */
