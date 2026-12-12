@@ -904,15 +904,18 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 }
 
 
-/* GAME CLUB inspired expanding search with live game suggestions */
+/* GAME CLUB glass search — theme-aware colors; original interaction transitions preserved */
 .game-search-stage {
   position: relative;
   flex: 1;
   min-width: 0;
   padding: clamp(12px, 2vw, 22px);
   border-radius: 22px;
-  background: linear-gradient(135deg, rgba(28,185,137,.94), rgba(13,139,105,.96));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 12px 30px rgba(10,110,82,.12);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
 }
 .game-search {
   position: relative;
@@ -923,42 +926,53 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
   width: min(100%, 620px);
   margin: 0 auto;
   padding: 5px 6px 5px 17px;
-  background: #fff;
-  border: 1px solid rgba(255,255,255,.8);
+  background: rgba(255,255,255,.48);
+  border: 1px solid rgba(255,255,255,.82);
   border-radius: 999px;
-  box-shadow: 0 5px 16px rgba(0,45,36,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.88), 0 5px 16px rgba(80,55,35,.10);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
 }
-.game-search input { color: #172a2a; padding: 10px 0; font-size: .92rem; }
-.game-search input::placeholder { color: #879795; }
+.game-search input { color: var(--text); padding: 10px 0; font-size: .92rem; }
+.game-search input::placeholder { color: var(--muted); }
 .game-search button[type="submit"] {
   flex: 0 0 38px; width: 38px; height: 38px; padding: 0;
-  border-radius: 50%; background: #102f38; color: #fff;
-  font-size: 1.45rem; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  display: grid; place-items: center;
+  border-radius: 50%; background: rgba(255,255,255,.68); color: #000;
+  border: 1px solid rgba(0,0,0,.12);
+  box-shadow: 0 2px 6px rgba(0,0,0,.10);
+}
+.game-search button[type="submit"] svg {
+  width: 19px; height: 19px; fill: none; stroke: #000; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 .game-search .search-clear {
   flex: 0 0 25px; width: 25px; height: 25px; padding: 0;
-  border-radius: 50%; background: #e8eeee; color: #274044; font-size: 1rem;
+  border-radius: 50%; background: rgba(255,255,255,.72); color: #222; font-size: 1rem;
 }
 .game-search .search-clear[hidden], .game-search-suggestions[hidden] { display: none; }
 .game-search-suggestions {
   position: absolute; z-index: 20; top: calc(100% + 7px); inset-inline: 8px;
-  padding: 6px; border-radius: 16px; background: rgba(255,255,255,.98);
-  border: 1px solid rgba(13,75,63,.12); box-shadow: 0 14px 32px rgba(0,35,29,.2);
+  padding: 6px; border-radius: 16px; background: rgba(255,252,247,.88);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 14px 32px rgba(80,55,35,.16);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
   overflow: hidden;
 }
 .game-search-option {
   display: flex; align-items: center; gap: 10px; padding: 7px;
-  border-radius: 11px; color: #183330; text-decoration: none; transition: background .16s ease;
+  border-radius: 11px; color: var(--text); text-decoration: none; transition: background .16s ease;
 }
-.game-search-option:hover, .game-search-option.active { background: #e8f7f1; }
+.game-search-option:hover, .game-search-option.active { background: rgba(var(--accent-rgb),.24); }
 .game-search-thumb {
   flex: 0 0 36px; width: 36px; height: 36px; border-radius: 8px;
-  background-size: cover; background-position: center; background-color: #e4eee9;
+  background-size: cover; background-position: center; background-color: var(--media-bg);
 }
 .game-search-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .game-search-copy b { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.game-search-copy small { color: #7a8d88; font-size: .66rem; }
-.game-search-arrow { margin-inline-start: auto; color: #5a9c87; }
+.game-search-copy small { color: var(--muted); font-size: .66rem; }
+.game-search-arrow { margin-inline-start: auto; color: var(--amber); }
 @media (max-width: 640px) {
   .game-search-stage { padding: 10px; border-radius: 17px; }
   .game-search { padding-inline-start: 12px; }
