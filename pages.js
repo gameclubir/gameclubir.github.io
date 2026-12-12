@@ -14,7 +14,7 @@ const gameCard = (g) =>
     <div class="card-body">
       <h3>${esc(g.title)}</h3>
       <div class="meta"><span>${esc(g.genre || "")}</span><span>${yearText(g.release_year)}</span><span class="rating">★ ${num(g.rating)}</span></div>
-      <div class="stats-line"><span>👁 ${num(g.views)} ${esc(t("views"))}</span><span>⬇ ${num(g.downloads)} ${esc(t("downloads"))}</span></div>
+      <div class="stats-line"><span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg> ${num(g.views)} ${esc(t("views"))}</span><span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg> ${num(g.downloads)} ${esc(t("downloads"))}</span></div>
     </div>
   </a>`;
 
@@ -160,7 +160,7 @@ function restoreGamesScroll() {
 /* Game detail media: static cover only; video playback has been removed. */
 function coverMedia(g) {
   return g.cover_url
-    ? `<img class="game-cover-img" src="${esc(safeUrl(g.cover_url))}" alt="${esc(g.title)}">`
+    ? `<img class="game-cover-img" src="${esc(safeUrl(g.cover_url))}" alt="${esc(g.title)}" loading="lazy" decoding="async">`
     : `<div class="game-cover-img game-cover-empty"></div>`;
 }
 
