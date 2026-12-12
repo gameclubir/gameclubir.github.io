@@ -10,7 +10,7 @@ const SORTS = {
 
 const gameCard = (g) =>
   `<a class="glass game-card" href="${gameHref(g)}">
-    <div class="cover" style="background-image:${cover(g)}">${g.is_featured ? `<span class="badge">${esc(t("featured"))}</span>` : ""}</div>
+    <div class="cover">${g.cover_url ? `<img class="cover-image" src="${esc(safeUrl(g.cover_url))}" alt="" loading="lazy" decoding="async">` : ""}${g.is_featured ? `<span class="badge">${esc(t("featured"))}</span>` : ""}</div>
     <div class="card-body">
       <h3>${esc(g.title)}</h3>
       <div class="meta"><span>${esc(g.genre || "")}</span><span>${yearText(g.release_year)}</span><span class="rating">★ ${num(g.rating)}</span></div>
