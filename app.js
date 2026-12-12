@@ -161,12 +161,11 @@ function renderShell() {
     ([href, key]) =>
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
-  // Keep the homepage navigation focused: no profile shortcut or brand-logo slot there.
-  const isHome = here === "index.html" || here === "";
-  const profile = isHome ? "" : `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
-  const logo = isHome ? "" : `<div id="logo-slot" class="logo-slot" data-logo></div>`;
+  // Show the brand logo and profile/menu control on every page, including the homepage.
+  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
+  const logo = `<div id="logo-slot" class="logo-slot" data-logo></div>`;
   if ($("#rail")) $("#rail").innerHTML = `${logo}${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
-  if (!isHome) bindRailProfile();
+  bindRailProfile();
   buildLang();
 }
 
