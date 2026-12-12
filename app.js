@@ -85,13 +85,20 @@ function buildLang() {
   sel.onchange = () => setLang(sel.value);
 }
 
+// One black line icon per sidebar tab, drawn inside the circle
+const RAIL_ICONS = {
+  "index.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+  "games.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7 12.25h3M8.5 10.75v3"/><circle cx="15.5" cy="11.25" r=".6"/><circle cx="17.75" cy="13.25" r=".6"/></svg>',
+  "admin.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
+};
+
 function renderShell() {
   const here = location.pathname.split("/").pop() || "index.html";
   const links = NAV.map(
-    ([href, key]) => `<a href="${href}" class="${href === here ? "active" : ""}">${esc(t(key))}</a>`
+    ([href, key]) =>
+      `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
   if ($("#rail")) $("#rail").innerHTML = `<div id="logo-slot" class="logo-slot" data-logo></div><nav class="rail-nav">${links}</nav>`;
-  if ($("#mnav")) $("#mnav").innerHTML = links;
   buildLang();
 }
 
