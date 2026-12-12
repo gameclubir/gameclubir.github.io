@@ -1,3 +1,43 @@
+function initGameSearch() {
+  const form = document.querySelector(".game-search");
+  if (!form) return;
+  const input = form.querySelector('input[name="q"]');
+  const clear = form.querySelector(".search-clear");
+  const list = form.querySelector(".game-search-suggestions");
+  let games = [];
+  let active = -1;
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded","false"); active = -1; };
+  const render = (items) => {
+    if (!input.value.trim() || !items.length) { close(); return; }
+    list.innerHTML = items.slice(0,6).map((g,i) =>
+      `<a class="game-search-option" role="option" href="${gameHref(g)}" data-index="${i}">
+        <span class="game-search-thumb" style="background-image:${cover(g)}"></span>
+        <span class="game-search-copy"><b>${esc(g.title)}</b><small>${esc(g.genre || "بازی کامپیوتر")}</small></span>
+        <span class="game-search-arrow">←</span>
+      </a>`
+    ).join("");
+    list.hidden = false;
+    input.setAttribute("aria-expanded","true");
+  };
+  const filter = () => {
+    const q = input.value.trim().toLocaleLowerCase();
+    clear.hidden = !q;
+    if (!q) { close(); return; }
+    const matches = games.filter(g => String(g.title || "").toLocaleLowerCase().includes(q));
+    render(matches);
+  };
+  input.addEventListener("input", filter);
+  clear.addEventListener("click", () => { input.value=""; filter(); input.focus(); });
+  input.addEventListener("keydown", (e) => {
+    const options = [...list.querySelectorAll(".game-search-option")];
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowDown" && options.length) { e.preventDefault(); active=Math.min(active+1,options.length-1); options.forEach((o,i)=>o.classList.toggle("active",i===active)); }
+    if (e.key === "ArrowUp" && options.length) { e.preventDefault(); active=Math.max(active-1,0); options.forEach((o,i)=>o.classList.toggle("active",i===active)); }
+    if (e.key === "Enter" && active>=0 && options[active]) { e.preventDefault(); location.href=options[active].href; }
+  });
+  document.addEventListener("click", (e) => { if (!form.contains(e.target)) close(); });
+  if (sb) fetchGames().then(data => { games=data; filter(); });
+}
 /* GAME CLUB — منطق مشترک صفحات عمومی */
 const CFG = window.GAME_CLUB_CONFIG || {};
 const CONFIGURED = !!CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("YOUR-PROJECT");
@@ -280,6 +320,7 @@ async function submitSuggestion(e) {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderShell();
+  initGameSearch();
   const suggestForm = document.getElementById("suggest-form");
   if (suggestForm) suggestForm.addEventListener("submit", submitSuggestion);
   if (CONFIGURED && !sb) notice(t("error"));
