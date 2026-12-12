@@ -23,7 +23,7 @@ const LANGS = [
 
 const STRINGS = {
   en: {
-    home: "Home", library: "Library", ai: "AI Assistant", profile: "Profile", admin: "Admin", search: "Search games…",
+    home: "Home", library: "Library", ai: "AI Assistant", profile: "Profile", settings: "Settings", admin: "Admin", search: "Search games…",
     views: "Views", downloads: "Downloads", user_rating: "User rating", rate_title: "Your rating for this game", rate_login: "Sign in to rate this game.", rated_thanks: "Your rating was saved.", rate_save: "Save rating",
     hero_title: "Welcome to GAME CLUB", hero_text: "A curated game library with system requirements, a gallery and an AI assistant.",
     btn_library: "Browse library", btn_ai: "AI assistant", categories: "Categories", featured: "Featured", popular: "Popular",
@@ -35,7 +35,7 @@ const STRINGS = {
     cat_shooting: "Shooter", cat_simulation: "Simulation", cat_strategy: "Strategy", cat_rpg: "RPG", cat_open_world: "Open world",
   },
   fa: {
-    home: "خانه", library: "بازی‌ها", ai: "هوش مصنوعی", profile: "پروفایل", admin: "مدیریت", search: "جستجوی بازی‌ها…",
+    home: "خانه", library: "بازی‌ها", ai: "هوش مصنوعی", profile: "پروفایل", settings: "تنظیمات", admin: "مدیریت", search: "جستجوی بازی‌ها…",
     views: "بازدید", downloads: "دانلود", user_rating: "امتیاز کاربران", rate_title: "امتیاز شما به این بازی", rate_login: "برای امتیاز دادن وارد حساب کاربری شوید.", rated_thanks: "امتیاز شما ثبت شد.", rate_save: "ذخیره امتیاز",
     hero_title: "به GAME CLUB خوش آمدید", hero_text: "کتابخانه‌ای از بازی‌های منتخب با نیازمندی‌های سیستم، گالری و دستیار هوشمند.",
     btn_library: "بازی‌های بیشتر", btn_ai: "دستیار هوشمند", categories: "دسته‌بندی‌ها", featured: "ویژه", popular: "محبوب",
