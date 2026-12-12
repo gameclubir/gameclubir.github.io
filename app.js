@@ -54,7 +54,7 @@ function initGameSearch() {
     if (e.key === "Enter" && active>=0 && options[active]) { e.preventDefault(); location.href=options[active].href; }
   });
   document.addEventListener("click", (e) => { if (!form.contains(e.target)) { close(); collapse(); } });
-  if (sb) fetchGames().then(data => { games=data; filter(); });
+  if (sb) fetchHomeGames().then(data => { games=data; filter(); });
 }
 /* GAME CLUB — منطق مشترک صفحات عمومی */
 const CFG = window.GAME_CLUB_CONFIG || {};
@@ -214,6 +214,13 @@ async function fetchGames() {
   return data || [];
 }
 
+// Share the homepage game request between live search and the dashboard.
+let homeGamesPromise = null;
+function fetchHomeGames() {
+  if (!homeGamesPromise) homeGamesPromise = fetchGames();
+  return homeGamesPromise;
+}
+
 const tile = (g) =>
   `<a class="glass tile" href="${gameHref(g)}"><div class="tile-img" style="background-image:${cover(g)}"></div>` +
   `<div class="tile-meta"><b>${esc(g.title)}</b><span class="muted">${esc(g.genre || "")}</span></div></a>`;
@@ -248,7 +255,7 @@ async function initHome() {
   if (!sb) return;
 
   const [games, social] = await Promise.all([
-    fetchGames(),
+    fetchHomeGames(),
     sb.from("social_links").select("*").eq("enabled", true).order("sort_order"),
   ]);
 
