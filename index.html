@@ -36,10 +36,14 @@
 
     <div class="content">
       <header class="topbar">
-        <form class="search glass" action="games.html">
-          <input name="q" data-i18n-ph="search" placeholder="جستجوی بازی‌ها…">
-          <button type="submit" aria-label="search">⌕</button>
-        </form>
+        <div class="game-search-stage">
+          <form class="search glass game-search" action="games.html" role="search" autocomplete="off">
+            <input name="q" data-i18n-ph="search" placeholder="نام بازی را جستجو کن..." aria-label="جستجوی بازی‌ها" aria-expanded="false" aria-controls="game-search-suggestions">
+            <button type="button" class="search-clear" aria-label="پاک کردن جستجو" hidden>×</button>
+            <button type="submit" aria-label="جستجو">⌕</button>
+            <div class="game-search-suggestions" id="game-search-suggestions" role="listbox" hidden></div>
+          </form>
+        </div>
         <div class="top-logo" data-logo></div>
       </header>
 
