@@ -134,6 +134,7 @@ const NAV = [
   ["index.html", "home"],
   ["games.html", "library"],
   ["admin.html", "admin"],
+  ["profile.html", "settings"],
 ];
 
 function buildLang() {
@@ -148,6 +149,7 @@ const RAIL_ICONS = {
   "index.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
   "games.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7 12.25h3M8.5 10.75v3"/><circle cx="15.5" cy="11.25" r=".6"/><circle cx="17.75" cy="13.25" r=".6"/></svg>',
   "admin.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
+  "profile.html": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.9Z"/></svg>',
 };
 
 const PROFILE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -159,8 +161,8 @@ function renderShell() {
     ([href, key]) =>
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
-  // Phone only: this button replaces the logo. One tap opens the tabs, two taps open the profile.
-  const profile = `<button type="button" id="rail-profile" class="rail-profile ${here === "profile.html" ? "active" : ""}" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
+  // Phone menu button: one tap toggles the navigation; profile is opened from its own Settings tab.
+  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
   if ($("#rail")) $("#rail").innerHTML = `<div id="logo-slot" class="logo-slot" data-logo></div>${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
   bindRailProfile();
   buildLang();
@@ -170,19 +172,9 @@ function bindRailProfile() {
   const btn = $("#rail-profile");
   const rail = $("#rail");
   if (!btn || !rail) return;
-  let timer = null;
   btn.addEventListener("click", () => {
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-      location.href = "profile.html";
-      return;
-    }
-    timer = setTimeout(() => {
-      timer = null;
-      const open = rail.classList.toggle("open");
-      btn.setAttribute("aria-expanded", String(open));
-    }, 280);
+    const open = rail.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
   });
   // Tapping anywhere outside the tab column closes it, so it never sits on top of content for long
   document.addEventListener("click", (e) => {
