@@ -169,19 +169,36 @@ function renderShell() {
   buildLang();
 }
 
+// Only the blocks that sit beside the open tab column move; everything else stays where it is
+function markBesideRail(on) {
+  document.querySelectorAll(".beside-rail").forEach((el) => el.classList.remove("beside-rail"));
+  if (!on) return;
+  const rail = $("#rail");
+  if (!rail) return;
+  const limit = rail.getBoundingClientRect().bottom + 8;
+  document.querySelectorAll(".content > *, .home .col > *").forEach((el) => {
+    if (el.matches(".home, .col")) return;
+    const r = el.getBoundingClientRect();
+    if (r.height && r.top < limit) el.classList.add("beside-rail");
+  });
+}
+
 function bindRailProfile() {
   const btn = $("#rail-profile");
   const rail = $("#rail");
   if (!btn || !rail) return;
-  btn.addEventListener("click", () => {
-    const open = rail.classList.toggle("open");
+  // One tap opens or closes the tabs. Profile is a tab itself, so there is no double-tap shortcut.
+  const setOpen = (open) => {
+    rail.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", String(open));
-  });
+    // Measure once the tabs have finished sliding out
+    setTimeout(() => markBesideRail(open), open ? 450 : 0);
+  };
+  btn.addEventListener("click", () => setOpen(!rail.classList.contains("open")));
   // Tapping anywhere outside the tab column closes it, so it never sits on top of content for long
   document.addEventListener("click", (e) => {
     if (!rail.classList.contains("open") || rail.contains(e.target)) return;
-    rail.classList.remove("open");
-    btn.setAttribute("aria-expanded", "false");
+    setOpen(false);
   });
 }
 
