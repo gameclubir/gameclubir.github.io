@@ -107,8 +107,6 @@ a { color: inherit; text-decoration: none; }
   -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
 }
 .rail-profile .rail-lbl { font-size: 10px; }
-.rail-chev { display: block; width: 12px; height: 12px; color: var(--ink); transition: transform 0.35s var(--ease-glass); }
-.rail-chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .rail .logo-slot { display: none; }
 /* Each tab: a black icon inside a circle, with its name small underneath */
 .rail-nav a {
@@ -282,7 +280,6 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
   }
   /* Keep header controls clear of the collapsed tab button in the top corner */
   .topbar { padding-inline-start: 74px; }
-  .rail.open .rail-chev { transform: rotate(180deg); }
   .rail.open {
     padding: 8px 4px; border-radius: 22px;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22));
@@ -658,7 +655,6 @@ iframe.game-cover-img { border: 0; }
   .rings { gap: 6px; }
   .ring > select.ring-sel { width: 46px; height: 46px; font-size: 0.6rem; }
   .ring-title { font-size: 0.58rem; }
-  .topbar > select#sort { order: 9; }
 }
 
 /* ===== Glassmorphism components (visual only; layout and behaviour unchanged) ===== */
@@ -988,7 +984,7 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 
 /* Respect reduced-motion preferences while keeping all controls functional. */
 @media (prefers-reduced-motion: reduce) {
-  .game-search-stage, .game-search, .game-search input, .rail-nav, .rail-nav a, .rail-chev, .content {
+  .game-search-stage, .game-search, .game-search input, .rail-nav, .rail-nav a, .content {
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
     scroll-behavior: auto !important;
@@ -1249,3 +1245,58 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 @media (prefers-reduced-motion:no-preference) {
   .rail-nav a, .game-search-option, .gallery img { transition-duration: .16s; }
 }
+
+/* ---- Round 2: search, tabs, settings ---- */
+/* Search opens to the full row, like the home search */
+.game-search.is-expanded { width: 100%; }
+/* Games page: the filter sits at the left end of the row, after the sort dropdown was removed */
+.topbar .ring-group { margin-inline-start: auto; }
+
+/* Tabs: hovering a tab grows its icon and gives it the glass disc underneath */
+.rail-nav a .rail-ico {
+  transition: transform 0.32s cubic-bezier(.22,.61,.36,1), background-color 0.3s ease,
+    box-shadow 0.3s ease, border-color 0.3s ease, -webkit-backdrop-filter 0.3s ease, backdrop-filter 0.3s ease;
+}
+.rail-nav a:hover .rail-ico,
+.rail-nav a:focus-visible .rail-ico {
+  transform: scale(1.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.26));
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(150, 90, 40, 0.14);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Settings: a compact two-column board of small cards with numbered headings */
+body[data-page="profile"] .content {
+  display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start;
+  counter-reset: sec;
+}
+body[data-page="profile"] #view-me:not(.hidden) { display: contents; }
+body[data-page="profile"] .profile-logo,
+body[data-page="profile"] .notice { grid-column: 1 / -1; }
+body[data-page="profile"] #view-guest { margin: 0; max-width: none; }
+body[data-page="profile"] .section,
+body[data-page="profile"] #view-me > section { padding: 14px 16px; margin: 0; counter-increment: sec; }
+body[data-page="profile"] .section h2 {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.95rem;
+}
+body[data-page="profile"] .section h2::before {
+  content: counter(sec, decimal-leading-zero);
+  display: grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 800; color: #000; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.3));
+  border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 6px rgba(150,90,40,.12);
+}
+body[data-page="profile"] .section > .muted { margin: -4px 0 8px; font-size: 0.8rem; }
+body[data-page="profile"] .form-grid { gap: 8px; }
+body[data-page="profile"] .form-grid label { font-size: 0.82rem; gap: 4px; }
+body[data-page="profile"] .form-grid input,
+body[data-page="profile"] .form-grid select { padding: 7px 10px; font-size: 0.88rem; }
+body[data-page="profile"] .btn { padding: 7px 14px; font-size: 0.85rem; }
+body[data-page="profile"] .badges { gap: 6px; }
+body[data-page="profile"] .mini-grid { gap: 8px; }
+body[data-page="profile"] hr { margin: 12px 0; }
+
+@media (min-width: 821px) { body[data-page="profile"] .content { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { body[data-page="profile"] .content { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 820px) { body[data-page="profile"] .content { padding-top: 84px; } }

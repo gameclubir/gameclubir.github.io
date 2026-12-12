@@ -153,7 +153,6 @@ const RAIL_ICONS = {
 };
 
 const PROFILE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
-const CHEVRONS = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 3.5 6 6.5l3.5-3m-7 4L6 10.5l3.5-3"/></svg>';
 
 function renderShell() {
   const here = location.pathname.split("/").pop() || "index.html";
@@ -162,7 +161,7 @@ function renderShell() {
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
   // Show the brand logo and profile/menu control on every page, including the homepage.
-  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
+  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span></button>`;
   const logo = `<div id="logo-slot" class="logo-slot" data-logo></div>`;
   if ($("#rail")) $("#rail").innerHTML = `${logo}${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
   bindRailProfile();

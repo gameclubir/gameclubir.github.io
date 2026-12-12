@@ -2,12 +2,6 @@
 let ALL = [];
 let ACTIVE_CAT = "";
 
-const SORTS = {
-  newest: null,
-  rating: (a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0),
-  title: (a, b) => String(a.title).localeCompare(String(b.title), LANG),
-};
-
 const gameCard = (g) =>
   `<a class="glass game-card" href="${gameHref(g)}">
     <div class="cover">${g.cover_url ? `<img class="cover-image" src="${esc(safeUrl(g.cover_url))}" alt="" loading="lazy" decoding="async">` : ""}${g.is_featured ? `<span class="badge">${esc(t("featured"))}</span>` : ""}</div>
@@ -92,14 +86,12 @@ function matchesSystem(g) {
 
 function applyFilters() {
   const q = $("#q").value.trim().toLowerCase();
-  const cmp = SORTS[$("#sort").value];
   let list = ALL.filter(
     (g) =>
       (!ACTIVE_CAT || (g.categories || []).includes(ACTIVE_CAT)) &&
       (!q || [g.title, g.developer, g.genre].join(" ").toLowerCase().includes(q)) &&
       matchesSystem(g)
   );
-  if (cmp) list = list.sort(cmp);
   $("#results").innerHTML = list.length ? list.map(gameCard).join("") : `<p class="empty">${esc(t("no_results"))}</p>`;
   $("#count").textContent = t("results_count").replace("{n}", num(list.length));
   markChips();
@@ -110,6 +102,10 @@ async function initGames() {
   const params = new URLSearchParams(location.search);
   ACTIVE_CAT = params.get("cat") || "";
   $("#q").value = params.get("q") || "";
+  if ($("#q").value) {
+    const f = document.querySelector(".game-search");
+    if (f) { f.classList.remove("is-collapsed"); f.classList.add("is-expanded"); }
+  }
   $("#cats").innerHTML = [`<button class="chip" data-cat="">${esc(t("all"))}</button>`]
     .concat(CATS.map((c) => `<button class="chip" data-cat="${c}">${esc(t("cat_" + c))}</button>`))
     .join("");
@@ -120,7 +116,6 @@ async function initGames() {
     applyFilters();
   });
   $("#q").addEventListener("input", applyFilters);
-  $("#sort").addEventListener("change", applyFilters);
   $("#f-ram").addEventListener("change", applyFilters);
   $("#f-os").addEventListener("change", applyFilters);
   $("#f-gpu").addEventListener("change", applyFilters);
