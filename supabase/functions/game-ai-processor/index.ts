@@ -77,7 +77,26 @@ function robotsAllows(body: string, path: string): boolean {
   return !groups.filter(g => g.a.includes("*") || g.a.some(a => a.includes("game-club")))
     .some(g => g.r.some(rule => path.startsWith(rule.split("*")[0])));
 }
-type Partner = { name:string; url:string; title:string; description:string|null; cover:string|null };
+type DownloadPart = { url:string; label:string; part:number|null };
+type Partner = { name:string; url:string; title:string; description:string|null; cover:string|null; downloads:DownloadPart[] };
+function extractDownloadParts(html:string, pageUrl:string):DownloadPart[] {
+  const found = new Map<string,DownloadPart>();
+  const allowedRoots = SOURCES.map(x=>x.host);
+  for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const raw = getAttr(m[1],"href"); if (!raw) continue;
+    const link = safeUrl(raw,pageUrl); if (!link) continue;
+    let u:URL; try { u=new URL(link); } catch { continue; }
+    const host=u.hostname.toLowerCase();
+    if (!allowedRoots.some(root=>host===root||host.endsWith("."+root))) continue;
+    const file=(u.pathname.split("/").pop()??"");
+    if (!/\.(?:rar|7z|zip|001|part\d+\.rar)$/i.test(file)) continue;
+    const match=file.match(/(?:\.part(\d+)\.rar|\.([0-9]{3})|\.([0-9]+))$/i);
+    const part=match?Number(match[1]??match[2]??match[3]):null;
+    const label=part!==null?("پارت "+part):("فایل "+(found.size+1));
+    found.set(link,{url:link,label,part});
+  }
+  return [...found.values()].sort((a,b)=>(a.part??999999)-(b.part??999999));
+}
 async function partnerLookup(s: typeof SOURCES[number], game: string): Promise<Partner|null> {
   const base = "https://" + s.host, headers = {"User-Agent":UA,"Accept":"text/html,application/json"};
   let robots = "";
@@ -126,7 +145,7 @@ async function partnerLookup(s: typeof SOURCES[number], game: string): Promise<P
     const description = meta(html,"og:description") || meta(html,"description");
     return {name:s.name,url:candidate.url,title:title.slice(0,180),
       description:description?plain(description).slice(0,2500):null,
-      cover:safeUrl(meta(html,"og:image"),candidate.url)};
+      cover:safeUrl(meta(html,"og:image"),candidate.url),downloads:extractDownloadParts(html,candidate.url)};
   } catch { return null; }
 }
 async function steamLookup(game: string) {
@@ -147,6 +166,7 @@ async function steamLookup(game: string) {
     const maps:[RegExp,string][]=[[/action|shooter/i,"action"],[/adventure/i,"adventure"],[/racing/i,"racing"],[/sports/i,"sports"],[/horror/i,"horror"],[/simulation/i,"simulation"],[/strategy/i,"strategy"],[/role.?playing|rpg/i,"rpg"]];
     return {url:"https://store.steampowered.com/app/"+match.id+"/",
       cover:safeUrl(String(d.header_image??match.tiny_image??""),"https://store.steampowered.com"),
+      portraitCover:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/"+match.id+"/library_600x900.jpg",
       description:plain(d.short_description??"").slice(0,2500)||null,
       developer:Array.isArray(d.developers)?plain(d.developers[0]):null,
       release_year:yr?Number(yr[0]):null,genre:genres.join(", ")||null,
@@ -180,11 +200,14 @@ Deno.serve(async (req:Request)=>{
     const partners=results.flatMap(x=>x.status==="fulfilled"&&x.value?[x.value]:[]);
     const steam=await steamLookup(game);
     if(!partners.length&&!steam)throw new Error("در منابع عمومی پنج سایت و فروشگاه رسمی Steam نتیجه منطبق پیدا نشد؛ چیزی منتشر نشد.");
-    const best=partners[0]??null, title=game;
-    const description=steam?.description||best?.description||null, cover=steam?.cover||best?.cover||null;
+    const best=(partners.find(p=>p.downloads.length)||partners[0]||null), title=game;
+    const description=steam?.description||best?.description||null, cover=steam?.portraitCover||best?.cover||steam?.cover||null;
+    const downloadParts=partners.flatMap(p=>p.downloads).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i);
+    const downloadUrl=downloadParts[0]?.url??null;
     const patch:Record<string,unknown>={developer:steam?.developer??undefined,release_year:steam?.release_year??undefined,
       genre:steam?.genre??undefined,categories:steam?.categories?.length?steam.categories:undefined,
-      description:description??undefined,cover_url:cover??undefined,official_store_url:steam?.url??undefined,platforms:["PC"]};
+      description:description??undefined,cover_url:cover??undefined,official_store_url:steam?.url??undefined,
+      download_url:downloadUrl??undefined,download_parts:downloadParts.length?downloadParts.map(x=>({url:x.url,label:x.label})):undefined,platforms:["PC"]};
     const {data:existing,error:findErr}=await db.from("games").select("id,title,developer,release_year,genre,categories,description,cover_url,official_store_url,platforms").ilike("title",title).limit(1).maybeSingle();
     if(findErr)throw new Error("بررسی بازی تکراری ناموفق بود: "+findErr.message);
     let gameId:string, wasUpdated=false;
@@ -198,7 +221,7 @@ Deno.serve(async (req:Request)=>{
     }else{
       const row={title,developer:steam?.developer??null,release_year:steam?.release_year??null,genre:steam?.genre??null,
         categories:steam?.categories??[],description,platforms:["PC"],cover_url:cover,gallery:[],
-        official_store_url:steam?.url??null,download_url:null,download_parts:[],download_password:null,
+        official_store_url:steam?.url??null,download_url:downloadUrl,download_parts:downloadParts.map(x=>({url:x.url,label:x.label})),download_password:null,
         min_specs:null,rec_specs:null,is_active:true,is_featured:false,is_popular:false};
       const {data:inserted,error}=await db.from("games").insert(row).select("id").single();
       if(error)throw new Error("ثبت بازی در دیتابیس ناموفق بود: "+error.message);
@@ -208,7 +231,7 @@ Deno.serve(async (req:Request)=>{
       partner_sources:partners.map(p=>({name:p.name,url:p.url,title:p.title})),
       official_store:steam?{name:"Steam",url:steam.url}:null,
       cover_status:cover?"found":"missing",metadata_status:description||steam?.developer||steam?.release_year?"partial_or_complete":"limited",
-      download_status:"not_collected",download_note:"لینک فروشگاه رسمی نگهداری می‌شود؛ لینک فایل و رمز آرشیو از سایت‌های ثالث استخراج نمی‌شود.",
+      download_status:downloadParts.length?"collected":"not_found",download_count:downloadParts.length,download_note:downloadParts.length?"لینک‌های مستقیم فایل از صفحه منبع پیدا و مرتب شدند.":"در صفحه منبع لینک مستقیم فایل پیدا نشد.",
       source_note:partners.length?"منابع عمومی بررسی شدند؛ منابع ناموفق نادیده گرفته شدند.":"اطلاعات از فروشگاه رسمی Steam دریافت شد."};
     const {error:updateErr}=await db.from("game_ai_jobs").update({status:"published",result,source_page_url:best?.url??steam?.url??null,error_message:null,updated_at:new Date().toISOString()}).eq("id",jobId);
     if(updateErr)throw new Error("اطلاعات بازی ذخیره شد اما وضعیت پردازش بروزرسانی نشد: "+updateErr.message);
