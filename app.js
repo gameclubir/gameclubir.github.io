@@ -161,10 +161,12 @@ function renderShell() {
     ([href, key]) =>
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
-  // Phone menu button: one tap toggles the navigation; profile is opened from its own Settings tab.
-  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
-  if ($("#rail")) $("#rail").innerHTML = `<div id="logo-slot" class="logo-slot" data-logo></div>${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
-  bindRailProfile();
+  // Keep the homepage navigation focused: no profile shortcut or brand-logo slot there.
+  const isHome = here === "index.html" || here === "";
+  const profile = isHome ? "" : `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chev">${CHEVRONS}</span></button>`;
+  const logo = isHome ? "" : `<div id="logo-slot" class="logo-slot" data-logo></div>`;
+  if ($("#rail")) $("#rail").innerHTML = `${logo}${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
+  if (!isHome) bindRailProfile();
   buildLang();
 }
 
@@ -188,9 +190,9 @@ async function loadLogo() {
   // Home and profile show a top logo; create its box here too, so a cached page without it still shows the logo
   const here = location.pathname.split("/").pop() || "index.html";
   const content = $(".content");
-  if (content && (here === "index.html" || here === "profile.html") && !content.querySelector(".top-logo, .profile-logo")) {
+  if (content && here === "profile.html" && !content.querySelector(".profile-logo")) {
     const box = document.createElement("div");
-    box.className = here === "profile.html" ? "profile-logo" : "top-logo";
+    box.className = "profile-logo";
     content.prepend(box);
   }
   const slots = document.querySelectorAll("[data-logo], .top-logo, .profile-logo, #logo-slot");
