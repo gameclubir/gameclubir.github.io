@@ -161,7 +161,7 @@ function renderShell() {
       `<a href="${href}" class="${href === here ? "active" : ""}"><span class="rail-ico">${RAIL_ICONS[href] || ""}</span><span class="rail-lbl">${esc(t(key))}</span></a>`
   ).join("");
   // Show the brand logo and profile/menu control on every page, including the homepage.
-  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span></button>`;
+  const profile = `<button type="button" id="rail-profile" class="rail-profile" aria-expanded="false" aria-controls="rail-nav"><span class="rail-ico">${PROFILE_ICON}</span><span class="rail-lbl">ثبت نام</span><span class="rail-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
   const logo = `<div id="logo-slot" class="logo-slot" data-logo></div>`;
   if ($("#rail")) $("#rail").innerHTML = `${logo}${profile}<nav id="rail-nav" class="rail-nav">${links}</nav>`;
   bindRailProfile();
