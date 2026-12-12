@@ -184,6 +184,12 @@ function bindRailProfile() {
       btn.setAttribute("aria-expanded", String(open));
     }, 280);
   });
+  // Tapping anywhere outside the tab column closes it, so it never sits on top of content for long
+  document.addEventListener("click", (e) => {
+    if (!rail.classList.contains("open") || rail.contains(e.target)) return;
+    rail.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+  });
 }
 
 async function loadLogo() {
