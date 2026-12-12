@@ -304,6 +304,9 @@ h3 { margin-bottom: 12px; font-size: 1rem; font-weight: 800; }
   .rail.open .rail-nav a { opacity: 1; transform: none; }
   .rail.open .rail-nav a:nth-child(2) { transition-delay: 0.06s; }
   .rail.open .rail-nav a:nth-child(3) { transition-delay: 0.12s; }
+  /* While the tabs are open, the page moves away from them, so the space under the tabs stays empty */
+  .content { transition: margin-inline-start 0.35s var(--ease-glass); }
+  .app:has(> .rail.open) > .content { margin-inline-start: 76px; }
   .home { grid-template-columns: minmax(0, 1fr); }
   .home .mid { order: -1; }
   .activity { grid-template-columns: minmax(0, 1fr); }
