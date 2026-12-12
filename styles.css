@@ -971,5 +971,7 @@ body[data-page="admin"] .admin-tabs .tab-btn.active {
 /* Small line icons that replace emoji in stats and buttons */
 .ui-ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-inline-end: 3px; }
 
-/* Home page: the logo and its profile label are removed from the tab column */
-body[data-page="home"] .logo-slot { display: none; }
+/* Phone home page: the logo and its profile label are removed from the tab column (desktop keeps it) */
+@media (max-width: 820px) {
+  body[data-page="home"] .logo-slot { display: none; }
+}
