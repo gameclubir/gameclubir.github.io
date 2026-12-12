@@ -176,7 +176,9 @@ function markBesideRail(on) {
   if (!rail) return;
   const limit = rail.getBoundingClientRect().bottom + 8;
   document.querySelectorAll(".content > *, .home .col > *").forEach((el) => {
-    if (el.matches(".home, .col")) return;
+    // Keep the top bar (and its search control) anchored in place.
+    // Only the content panels beside the expanded tab rail should contract.
+    if (el.matches(".home, .col, .topbar, .game-search-stage") || el.querySelector(".game-search-stage")) return;
     const r = el.getBoundingClientRect();
     if (r.height && r.top < limit) el.classList.add("beside-rail");
   });
