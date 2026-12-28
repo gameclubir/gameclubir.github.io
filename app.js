@@ -78,6 +78,7 @@ const partsOf = (g) => {
 
 // Color themes: applied on every page from localStorage (gc_theme_v3). Default: peach (cream design)
 const THEMES = {
+  solum: { name: "سولوم", gold: "#e9e4c8", amber: "#8fc3b4", rgb: "233, 228, 200", rgb2: "143, 195, 180" },
   gold: { name: "طلایی", gold: "#ffc04a", amber: "#ff8a1f", rgb: "255, 190, 80", rgb2: "255, 140, 30" },
   silver: { name: "نقره‌ای", gold: "#e8ecf2", amber: "#9aa4b2", rgb: "232, 236, 242", rgb2: "154, 164, 178" },
   copper: { name: "مسی", gold: "#f0a277", amber: "#b5532a", rgb: "240, 162, 119", rgb2: "181, 83, 42" },
@@ -113,7 +114,7 @@ function applyTheme(key) {
   st.setProperty("--accent2-rgb", th.rgb2);
 }
 function currentTheme() {
-  try { return localStorage.getItem("gc_theme_v3") || "peach"; } catch (x) { return "peach"; }
+  try { return localStorage.getItem("gc_theme_v3") || "solum"; } catch (x) { return "solum"; }
 }
 function setTheme(key) {
   try { localStorage.setItem("gc_theme_v3", key); } catch (x) {}
@@ -121,7 +122,7 @@ function setTheme(key) {
 }
 applyTheme(currentTheme());
 const cover = (g) =>
-  g.cover_url ? `url('${safeUrl(g.cover_url).replace(/'/g, "%27")}')` : "linear-gradient(135deg,#f3e3d0,#e2c7ab)";
+  g.cover_url ? `url('${safeUrl(g.cover_url).replace(/'/g, "%27")}')` : "linear-gradient(135deg,#2d3924,#3b4a2e)";
 
 function notice(msg, isError = true) {
   const el = $("#notice");
@@ -260,7 +261,7 @@ function ring(pct) {
   const c = 2 * Math.PI * r;
   const off = c * (1 - Math.min(Math.max(pct, 0), 100) / 100);
   return `<svg viewBox="0 0 120 120">
-    <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs>
+    <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#e9e4c8"/><stop offset="1" stop-color="#8fc3b4"/></linearGradient></defs>
     <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
     <circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round"
       stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 60 60)"/>
@@ -307,7 +308,7 @@ async function initHome() {
     const W = 600, H = 150, step = W / (series.length - 1);
     const pts = series.map((v, i) => [i * step, H - 20 - (v / 5) * (H - 40)]);
     $("#wave").innerHTML =
-      `<defs><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd36a"/></linearGradient></defs>` +
+      `<defs><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#8fc3b4"/><stop offset="1" stop-color="#e9e4c8"/></linearGradient></defs>` +
       `<path d="${smoothPath(pts)}" fill="none" stroke="url(#gw)" stroke-width="3" stroke-linecap="round"/>` +
       pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#ffb938" stroke="#0c0c0e" stroke-width="2"/>`).join("");
   }
