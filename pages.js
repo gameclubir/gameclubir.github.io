@@ -159,18 +159,6 @@ function coverMedia(g) {
     : `<div class="game-cover-img game-cover-empty"></div>`;
 }
 
-function specTable(s) {
-  if (!s) return `<p class="empty">—</p>`;
-  const rows = [
-    [t("os"), s.os],
-    [t("cpu"), s.cpu],
-    [t("gpu"), s.gpu],
-    [t("ram"), s.ram_gb ? `${num(s.ram_gb)} GB` : ""],
-    [t("storage"), s.storage_gb ? `${num(s.storage_gb)} GB` : ""],
-  ];
-  return `<table class="specs">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v || "—")}</td></tr>`).join("")}</table>`;
-}
-
 async function initGame() {
   if (!CONFIGURED) return notice(t("setup_needed"));
   const id = new URLSearchParams(location.search).get("id");

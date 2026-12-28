@@ -8,7 +8,6 @@ const CAT_FA = {
   shooting: "شوتر", simulation: "شبیه‌سازی", strategy: "استراتژی", rpg: "نقش‌آفرینی", open_world: "جهان باز",
 };
 const SOCIAL_LABELS = { instagram: "اینستاگرام", youtube: "یوتیوب", rubika: "روبیکا", telegram: "تلگرام", custom: "لینک سفارشی" };
-const SPEC_KEYS = ["os", "cpu", "gpu", "ram_gb", "storage_gb"];
 
 const F = (name) => document.querySelector(`#game-form [name="${name}"]`);
 const nul = (v) => String(v ?? "").trim() || null;

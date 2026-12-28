@@ -240,10 +240,6 @@ function fetchHomeGames() {
   return homeGamesPromise;
 }
 
-const tile = (g) =>
-  `<a class="glass tile" href="${gameHref(g)}"><div class="tile-img" style="background-image:${cover(g)}"></div>` +
-  `<div class="tile-meta"><b>${esc(g.title)}</b><span class="muted">${esc(g.genre || "")}</span></div></a>`;
-
 function smoothPath(pts) {
   if (pts.length < 2) return "";
   let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
